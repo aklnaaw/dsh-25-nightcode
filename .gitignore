@@ -1,0 +1,9 @@
+# 素材与调研材料不进仓库
+前端设计Skills/
+前端设计Skills合集-*.zip
+官方素材/
+scripts/__pycache__/
+scripts/.font-cache/
+scripts/render/out/
+scripts/render/.chrome-profile/
+_cache/

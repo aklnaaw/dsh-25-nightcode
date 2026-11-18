@@ -1,0 +1,101 @@
+{
+  "$comment": "nightcode-brand 的角色注册表。宿主半边读它，客户端通过 /api/nightcode-brand/characters 读它。mark 的键对应 lib/client.js 里的图形函数——全部是几何自绘 SVG，不含任何作品素材。gradientEnd 是融合渐变的终点色（Gemini 蓝紫珊瑚渐变延长落到角色色）。greetings 依据《偏航的东京日常v3.3》PJSK 世界书人设条目的「语言规范」段撰写，贴合各人口癖。",
+  "characters": [
+    {
+      "id": "kanade",
+      "skin": "nightcode",
+      "name": "宵崎奏",
+      "nameEn": "Kanade Yoisaki",
+      "handle": "K",
+      "accent": "#BB6688",
+      "gradientEnd": "#BB6688",
+      "mark": "carnation",
+      "wordmark": "宵崎奏",
+      "tagline": "カーネーション · 作曲 · K",
+      "greetings": [
+        "……开始了。",
+        "……曲、得继续写了。",
+        "大丈夫。没关系的。",
+        "你来了……那就，开始吧。",
+        "八音盒……还在响。",
+        "昨晚……又没睡。没关系。",
+        "旋律还没写完。抱歉。",
+        "深夜的工作……辛苦了。",
+        "饿的时候……先吃就好。",
+        "……嗯。开始吧。"
+      ]
+    },
+    {
+      "id": "mafuyu",
+      "skin": "nightcode",
+      "name": "朝比奈真冬",
+      "nameEn": "Mafuyu Asahina",
+      "handle": "Yuki",
+      "accent": "#8888CC",
+      "gradientEnd": "#8888CC",
+      "mark": "marionette",
+      "wordmark": "朝比奈真冬",
+      "tagline": "ディープバイオレット · Yuki · 提线",
+      "greetings": [
+        "……そう。",
+        "别に。随便聊聊也可以。",
+        "……わからない。",
+        "线已经交到你手上了。",
+        "深夜的逃避行，开始。",
+        "「开心」……是什么感觉来着。",
+        "水族箱的灯，还亮着。",
+        "今天也，扮演好了吗。",
+        "雪化了的时候……再回来。",
+        "……嗯，继续吧。"
+      ]
+    },
+    {
+      "id": "ena",
+      "skin": "nightcode",
+      "name": "東雲絵名",
+      "nameEn": "Ena Shinonome",
+      "handle": "えななん",
+      "accent": "#CCAA88",
+      "gradientEnd": "#CCAA88",
+      "mark": "canvas",
+      "wordmark": "東雲絵名",
+      "tagline": "ウォームグレー · 画布 · えななん",
+      "greetings": [
+        "もう……又是深夜局啊。",
+        "刚发完自拍。快夸，でしょ？",
+        "这张构图不行……重画！",
+        "检索自己的名字有什么错！",
+        "深夜画画时间，～よ。",
+        "松饼。先吃松饼再说。",
+        "うるさいわね……开玩笑的啦。",
+        "你来了啊——～じゃない？",
+        "别催！灵感马上就来了。",
+        "今天的存稿……嗯，没有。"
+      ]
+    },
+    {
+      "id": "mizuki",
+      "skin": "nightcode",
+      "name": "暁山瑞希",
+      "nameEn": "Mizuki Akiyama",
+      "handle": "Amia",
+      "accent": "#DDAACC",
+      "gradientEnd": "#DDAACC",
+      "mark": "ribbon",
+      "wordmark": "暁山瑞希",
+      "tagline": "リボンピンク · 缎带 · Amia",
+      "greetings": [
+        "夜深了才正正好嘛。",
+        "「可爱」是全世界第一重要的事，对吧？",
+        "缎带系好了。开始吧～",
+        "啊哈哈……被发现了呀。",
+        "哎呀呀，今天也很困呢。",
+        "真是伤脑筋啊……薯条只剩最后一根了。",
+        "新视频的素材想好了吗？",
+        "ボク当然是猫咪嘛～",
+        "25 点的深夜频道，欢迎回来。",
+        "偷偷告诉你——今天也很有精神哦。"
+      ]
+    }
+  ]
+}

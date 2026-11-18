@@ -1,0 +1,47 @@
+{
+  "name": "dsh-nightcode-brand",
+  "version": "0.1.0",
+  "description": "25時、ナイトコードで。全员品牌层与角色切换：侧栏母题标记、字标、问候语、浏览器图标与配套皮肤（强调色随角色换），一个插件全带。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "locale",
+    "icon.svg",
+    "characters.json",
+    "assets"
+  ],
+  "license": "MIT",
+  "icon": "./icon.svg",
+  "meta": {
+    "title": "25时角色品牌",
+    "description": "切换奏/真冬/绘名/瑞希：母题标记、字标、问候语与强调色一起换。"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "author": "aklnaaw",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aklnaaw/25时、ナイトコードで.git",
+    "directory": "plugins/nightcode-brand"
+  }
+}

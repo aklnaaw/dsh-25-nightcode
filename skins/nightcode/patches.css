@@ -1,0 +1,412 @@
+/* ============================================================================
+ * 25時、ナイトコードで。 — L3 自由选择器补丁
+ *
+ * 这里只放 token 层表达不了的东西：圆角阶梯、签名装饰、第三方插件的中立化。
+ *
+ * 选择器纪律（全部经过实测，沿用同一套约定）：
+ *   只使用官方 data 属性 —— data-dsh-surface / data-dsh-part / data-dsh-plugin /
+ *   data-pane / data-composer-card / data-chat-flow-kind / role / aria-*。
+ *   绝不用 [class*=…]（CSS Modules 哈希名），绝不自造 html[…] 状态选择器
+ *   （加载器会盲目前缀，不会匹配）。背景态一律用 body:is([…]) 写法。
+ *
+ * 本文件由 scripts/gen_skin.py 生成，请勿手改。
+ * ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+ * 1. 调色别名 —— 只读，供本文件内部复用；真正的取色全在 skin.css 的 token 层。
+ * ------------------------------------------------------------------------- */
+:root {
+  --dan-radius-md: 8px;
+  --dan-radius-lg: 14px;
+  --dan-radius-xl: 20px;
+  --dan-pill: 28px;
+}
+
+/* ---------------------------------------------------------------------------
+ * 2. 字体角色分工：显示字体只上标题，正文保持 body 字体
+ * ------------------------------------------------------------------------- */
+:is(h1, h2, h3) {
+  font-family: var(--dan-font-display);
+  letter-spacing: -0.01em;
+}
+h1 { letter-spacing: -0.02em; }
+
+:is(code, pre, kbd, samp) {
+  font-family: var(--ds-font-family-code);
+  font-variant-ligatures: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * 3. 圆角阶梯 —— 本套皮肤的几何性格
+ * ------------------------------------------------------------------------- */
+[data-composer-card] {
+  border-radius: var(--dan-pill);
+  border: 1px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-specific-input-major);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+[data-composer-card]:focus-within {
+  border-color: color-mix(in srgb, var(--dan-accent) 55%, var(--dsw-alias-border-l1));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dan-accent) 16%, transparent);
+}
+
+[role="dialog"],
+[data-dsh-surface="overlay"],
+[data-shell-overlay] {
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: var(--dan-radius-lg);
+  box-shadow: var(--dsw-shadow-lv3);
+}
+
+[data-dsh-surface="sidebar"],
+[data-pane="sidebar"] {
+  border-right: 1px solid var(--dsw-alias-border-l1);
+}
+
+[data-chat-flow-kind="user"],
+[data-chat-flow-kind="tool-call"],
+[data-chat-flow-kind="workflow-run"],
+[data-chat-flow-kind="turn-process"] {
+  border-radius: var(--dan-radius-lg);
+}
+
+[data-chat-flow-kind="tool-call"],
+[data-chat-flow-kind="workflow-run"] {
+  border: 1px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+/* 注意：这里**不设** overflow:hidden —— 这些节点装着工具输出与思考文本，
+ * 剪裁只可能丢信息。 */
+
+[data-dsh-part="sidebar-entry"],
+[role="treeitem"][aria-selected="true"],
+button,
+[role="button"],
+[role="tab"],
+[role="menuitem"] {
+  border-radius: var(--dan-radius-md);
+}
+
+[data-dsh-part="composer-chip"] {
+  border-radius: var(--dan-pill);
+}
+
+[role="tooltip"] {
+  border-radius: 6px;
+  font-family: var(--dsw-font-family);
+  font-size: 12px;
+}
+
+/* ---------------------------------------------------------------------------
+ * 4. 焦点环 —— 用本角色的强调色
+ * ------------------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--dan-accent);
+  outline-offset: 2px;
+}
+
+button,
+[role="button"],
+[role="tab"],
+a {
+  transition: background-color .13s ease, border-color .13s ease,
+              color .13s ease, opacity .13s ease;
+}
+
+/* ---------------------------------------------------------------------------
+ * 5. 第三方插件中立化 —— 让它们的界面也贴齐本套皮肤的语言
+ * ------------------------------------------------------------------------- */
+[data-dsh-part="lever-track"],
+[data-dsh-part="lever-arm"] {
+  border-radius: 9999px;
+}
+
+[data-dsh-plugin="remote-web-ui"],
+[data-dsh-plugin="task-board"],
+[data-dsh-plugin="usage"],
+[data-dsh-plugin="git-graph"],
+[data-dsh-plugin="ssh"],
+[data-dsh-plugin="session-archive"],
+[data-dsh-plugin="preset-center"],
+[data-dsh-plugin="doctor"],
+[data-dsh-plugin="model-capabilities"] {
+  border-radius: var(--dan-radius-lg);
+  font-family: var(--dsw-font-family);
+}
+
+/* ---------------------------------------------------------------------------
+ * 5.3 官方素材落位：组合 logo 落款 / 空状态立绘 / 表情彩蛋
+ *
+ * 素材是 SEGA/Colorful Palette 官方游戏资产，皮肤目录内相对路径，
+ * 私人主题自用。素材全部走 body[data-nl-character] 变量挂载，
+ * 未选角色时不显示任何人物元素。
+ * ------------------------------------------------------------------------- */
+/* 组合 logo：侧栏左下角低透明落款 */
+[data-dsh-surface="sidebar"]::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  width: 112px;
+  height: 49px;
+  background: url(assets/brand/25ji-logo-bordered.png) left bottom / contain no-repeat;
+  opacity: .14;
+  pointer-events: none;
+}
+
+/* 空状态立绘：hero 出现时（=新会话/首页）右下角羽化陪伴 */
+body[data-nl-character="kanade"] { --nl-hero-cutout: url(assets/characters/res017_no002-normal.png); }
+body[data-nl-character="mafuyu"] { --nl-hero-cutout: url(assets/characters/res018_no002-normal.png); }
+body[data-nl-character="ena"]    { --nl-hero-cutout: url(assets/characters/res019_no002-normal.png); }
+body[data-nl-character="mizuki"] { --nl-hero-cutout: url(assets/characters/res020_no002-normal.png); }
+
+[data-slot="conversation.hero.brand.mark"] .nl-hero-portrait {
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 26%, #000 100%);
+  mask-image: linear-gradient(to top, transparent 0%, #000 26%, #000 100%);
+  transition: opacity .25s ease;
+}
+[data-slot="conversation.hero.brand.mark"] .nl-hero-portrait:hover { opacity: .3; }
+
+/* 表情彩蛋：hero 品牌标记 hover 时探头打招呼 */
+body[data-nl-character="kanade"] { --nl-stamp-greet: url(assets/stamps/kanade/stamp0190.png); }
+body[data-nl-character="mafuyu"] { --nl-stamp-greet: url(assets/stamps/mafuyu/stamp0201.png); }
+body[data-nl-character="ena"]    { --nl-stamp-greet: url(assets/stamps/ena/stamp0210.png); }
+body[data-nl-character="mizuki"] { --nl-stamp-greet: url(assets/stamps/mizuki/stamp0221.png); }
+body[data-nl-character="kanade"] { --nl-stamp-work: url(assets/stamps/kanade/stamp0028.png); }
+body[data-nl-character="mafuyu"] { --nl-stamp-work: url(assets/stamps/mafuyu/stamp0205.png); }
+body[data-nl-character="ena"]    { --nl-stamp-work: url(assets/stamps/ena/stamp0211.png); }
+body[data-nl-character="mizuki"] { --nl-stamp-work: url(assets/stamps/mizuki/stamp0222.png); }
+
+[data-slot="conversation.hero.brand.mark"] .nl-hero-stamp {
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+/* 亮色空状态的钢架斜线：采样自空白 SEKAI 背景，纯 CSS 还原 */
+body:not([data-ds-dark-theme]) [data-dsh-surface="conversation"]:has([data-slot="conversation.hero.brand.mark"]) {
+  background-image:
+    linear-gradient(125deg, transparent 74%, rgba(46, 47, 65, .035) 74.2%, rgba(46, 47, 65, .035) 76%, transparent 76.2%),
+    linear-gradient(125deg, transparent 81%, rgba(51, 52, 72, .025) 81.2%, rgba(51, 52, 72, .025) 82%, transparent 82.2%);
+}
+
+/* ---------------------------------------------------------------------------
+ * 5.35 思考指示（深度求索中）→ 角色表情包轮换
+ *
+ * 官方在 [data-chat-running] 的 runningIcon 里渲染鲸尾（动画层 + 静态 SVG 层）。
+ * 这里把两层隐藏，::before 挂当前角色的表情包（--nl-stamp-work，按角色换）。
+ * 思考时表情一直在，颜色不闪，符合「信号不是壁纸」的纪律。
+ * ------------------------------------------------------------------------- */
+[data-chat-running] .runningIcon > * {
+  display: none;
+}
+
+[data-chat-running] .runningIcon {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+[data-chat-running] .runningIcon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--nl-stamp-work, none) center / contain no-repeat;
+  border-radius: 4px;
+}
+
+/* 每次进入 running 态时表情轻微跳一下（回应动作，不是循环装饰） */
+[data-chat-running] .runningIcon::before {
+  animation: nl-stamp-pop .35s cubic-bezier(.34,1.56,.64,1) 1;
+}
+
+@keyframes nl-stamp-pop {
+  0%   { transform: scale(.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-chat-running] .runningIcon::before { animation: none; }
+}
+
+/* ---------------------------------------------------------------------------
+ * 5.4 侧栏频道竖条 / composer 微光 / 错误态故障
+ *
+ * 侧栏当前项左侧 3px 竖条：还原 25時聊天软件「当前频道」的视觉习惯。
+ * composer 顶部 5% 角色色微光：像凌晨 25 点的屏幕反光，几乎看不见但存在。
+ * 碎心 + 故障感只给错误态（mizuki-design-language 纪律）：色差抖动一次。
+ * ------------------------------------------------------------------------- */
+[data-dsh-part="sidebar-entry"][aria-selected="true"],
+[role="treeitem"][aria-selected="true"] {
+  box-shadow: inset 3px 0 0 var(--dan-accent);
+}
+
+[data-composer-card] {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dan-accent) 5%, transparent) 0%,
+    transparent 52%
+  );
+}
+
+[aria-invalid="true"],
+[data-dsh-state="error"] {
+  border-color: var(--dsw-alias-state-error-primary);
+  animation: nl-error-glitch .22s steps(2) 1;
+}
+
+@keyframes nl-error-glitch {
+  0%   { transform: translateX(0); }
+  35%  { transform: translateX(-2px); }
+  70%  { transform: translateX(2px); }
+  100% { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [aria-invalid="true"], [data-dsh-state="error"] { animation: none; }
+}
+
+/* ---------------------------------------------------------------------------
+ * 5.5 问候语渐变 —— Gemini 融合信号的落点
+ *
+ * 融合渐变（gemini-design-language 接口规则）：蓝 #4285F4 → 紫 #9B72CB →
+ * 珊瑚 #D96570 → 角色形象色（var(--nl-accent)）。终点落在角色色上，
+ * 切角色即时变色。渐变是**信号不是壁纸**：只上问候语一处，别的位置不用。
+ * 流速取官方的缓慢横向流动（background-size 400% + 60s 循环）。
+ * ------------------------------------------------------------------------- */
+[data-slot="conversation.hero.brand.mark"] + h1,
+[data-slot="conversation.hero.brand.mark"] + h2 {
+  background: linear-gradient(74deg, #4285F4 0%, #9B72CB 34%, #D96570 62%, var(--nl-accent) 100%);
+  background-size: 400% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nl-gradient-flow 60s linear infinite;
+}
+
+@keyframes nl-gradient-flow {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="conversation.hero.brand.mark"] + h1,
+  [data-slot="conversation.hero.brand.mark"] + h2 {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 6. 签名装饰 —— 纯 CSS，无图片、无请求。
+ *    挂在首页问候语的品牌标记上；不同角色给不同的几何。
+ * ------------------------------------------------------------------------- */
+[data-slot="conversation.hero.brand.mark"] {
+  position: relative;
+}
+
+[data-slot="conversation.hero.brand.mark"]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  width: 2px;
+  height: 2px;
+  background: transparent;
+  box-shadow:
+    31px 0px 0 var(--dan-accent),
+    32px 0px 0 var(--dan-accent),
+    33px 0px 0 var(--dan-accent),
+    30px 2px 0 var(--dan-accent),
+    33px 2px 0 var(--dan-accent),
+    32px 4px 0 var(--dan-accent),
+    31px 6px 0 var(--dan-accent),
+    30px 8px 0 var(--dan-accent),
+    30px 10px 0 var(--dan-accent),
+    31px 10px 0 var(--dan-accent),
+    32px 10px 0 var(--dan-accent),
+    33px 10px 0 var(--dan-accent),
+    35px 0px 0 var(--dan-accent),
+    36px 0px 0 var(--dan-accent),
+    37px 0px 0 var(--dan-accent),
+    38px 0px 0 var(--dan-accent),
+    35px 2px 0 var(--dan-accent),
+    35px 4px 0 var(--dan-accent),
+    36px 4px 0 var(--dan-accent),
+    37px 4px 0 var(--dan-accent),
+    38px 4px 0 var(--dan-accent),
+    38px 6px 0 var(--dan-accent),
+    38px 8px 0 var(--dan-accent),
+    35px 8px 0 var(--dan-accent),
+    36px 10px 0 var(--dan-accent),
+    37px 10px 0 var(--dan-accent),
+    38px 10px 0 var(--dan-accent),
+    41px 2px 0 var(--dan-accent),
+    41px 8px 0 var(--dan-accent),
+    46px 0px 0 var(--dan-accent),
+    47px 0px 0 var(--dan-accent),
+    45px 2px 0 var(--dan-accent),
+    48px 2px 0 var(--dan-accent),
+    45px 4px 0 var(--dan-accent),
+    48px 4px 0 var(--dan-accent),
+    45px 6px 0 var(--dan-accent),
+    48px 6px 0 var(--dan-accent),
+    45px 8px 0 var(--dan-accent),
+    48px 8px 0 var(--dan-accent),
+    46px 10px 0 var(--dan-accent),
+    47px 10px 0 var(--dan-accent),
+    51px 0px 0 var(--dan-accent),
+    52px 0px 0 var(--dan-accent),
+    50px 2px 0 var(--dan-accent),
+    53px 2px 0 var(--dan-accent),
+    50px 4px 0 var(--dan-accent),
+    53px 4px 0 var(--dan-accent),
+    50px 6px 0 var(--dan-accent),
+    53px 6px 0 var(--dan-accent),
+    50px 8px 0 var(--dan-accent),
+    53px 8px 0 var(--dan-accent),
+    51px 10px 0 var(--dan-accent),
+    52px 10px 0 var(--dan-accent),
+    24px 2px 0 color-mix(in srgb, var(--dan-accent) 45%, transparent),
+    20px 0px 0 color-mix(in srgb, var(--dan-accent) 45%, transparent),
+    28px 0px 0 color-mix(in srgb, var(--dan-accent) 45%, transparent),
+    24px 0px 0 var(--dan-accent);
+  animation: nl-clock-tick 8s steps(1) .5s infinite;
+}
+
+/* ---------------------------------------------------------------------------
+ * 7. 玻璃态 —— 背景图 / 壁纸激活时的磨砂（用官方的 body:is 写法）
+ * ------------------------------------------------------------------------- */
+body:is([data-dsh-backdrop-active], [data-dsh-wallpaper-active]) [data-composer-card] {
+  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--dsw-specific-input-major) 78%, transparent);
+}
+
+body:is([data-dsh-backdrop-active], [data-dsh-wallpaper-active]) [data-dsh-surface="sidebar"] {
+  backdrop-filter: blur(10px);
+}
+
+/* ---------------------------------------------------------------------------
+ * 8. 滚动条
+ * ------------------------------------------------------------------------- */
+::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: var(--dsw-alias-scrollbar-bg-l1);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--dsw-alias-scrollbar-hover-l1);
+}
+
+/* ---------------------------------------------------------------------------
+ * 9. 减少动态
+ * ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  button, [role="button"], [role="tab"], a, ::-webkit-scrollbar-thumb {
+    transition: none;
+  }
+  [data-slot="conversation.hero.brand.mark"]::after {
+    animation: none;
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schemas.linxin666.org/dsh-skin/v2.json",
+  "skinManifestVersion": 2,
+  "id": "nightcode",
+  "name": "25時、ナイトコードで。",
+  "nameEn": "Nightcord at 25:00",
+  "version": "0.1.0",
+  "author": "aklnaaw",
+  "tagline": "深夜 25 点 · 缎带与碎心 · 聊天软件里的密室",
+  "description": "以《世界计划》组合 25時、ナイトコードで。为原型的全员主题皮肤。配色结构遵循组合的官方观感：深夜深紫黑基底 + 小面积角色色点缀，不满屏铺色。暗色面取 Gemini 官方深色画布 #131314 往紫调偏移，呼应 25 点的聊天软件世界；亮色面是空白 SEKAI 的苍白灰白荒原，与暗色形成明暗两面。四人（奏/真冬/绘名/瑞希）的形象色作为强调色组，由配套插件切换，切换时标记、字标、问候语、渐变终点与强调色一起换。字体为日系圆体 M PLUS Rounded 1c（OFL，latin 子集自托管），中文回退到系统圆体栈。",
+  "tags": [
+    "project-sekai",
+    "pjsk",
+    "25ji",
+    "nightcord",
+    "nightcode",
+    "kanade",
+    "mafuyu",
+    "ena",
+    "mizuki",
+    "purple",
+    "night",
+    "anime"
+  ],
+  "accent": "#884499",
+  "order": 70,
+  "preview": {
+    "light": "preview/light.jpg",
+    "dark": "preview/dark.jpg"
+  },
+  "license": "MIT (skin stylesheets); SIL OFL 1.1 (bundled fonts)",
+  "licenseUrl": "https://github.com/aklnaaw/25时、ナイトコードで/blob/main/LICENSE",
+  "sourceUrl": "https://github.com/aklnaaw/25时、ナイトコードで",
+  "attribution": "风格致敬《世界计划 彩色舞台 feat. 初音未来》组合 25時、ナイトコードで。四人形象色取自 Sekaipedia 与公式カラーコード色表的多源记载口径（SEGA 未发布官方 hex 文档）；本项目为非官方粉丝创作，与 SEGA、Colorful Palette 及各权利方无隶属或背书关系。内置字体为 SIL OFL 1.1，许可全文见仓库 LICENSE。",
+  "contributes": {
+    "stylesheet": "skin.css",
+    "patches": "patches.css"
+  }
+}
