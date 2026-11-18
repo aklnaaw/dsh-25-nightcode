@@ -156,11 +156,15 @@ a {
   pointer-events: none;
 }
 
-/* 空状态立绘：hero 出现时（=新会话/首页）右下角羽化陪伴 */
-body[data-nl-character="kanade"] { --nl-hero-cutout: url(assets/characters/res017_no002-normal.png); }
-body[data-nl-character="mafuyu"] { --nl-hero-cutout: url(assets/characters/res018_no002-normal.png); }
-body[data-nl-character="ena"]    { --nl-hero-cutout: url(assets/characters/res019_no002-normal.png); }
-body[data-nl-character="mizuki"] { --nl-hero-cutout: url(assets/characters/res020_no002-normal.png); }
+/* 空状态立绘：浅色模式用常服（no001），夜间模式用打歌服（no002） */
+body[data-nl-character="kanade"] { --nl-hero-cutout: url(assets/characters/res017_no001-normal.png); }
+body[data-nl-character="mafuyu"] { --nl-hero-cutout: url(assets/characters/res018_no001-normal.png); }
+body[data-nl-character="ena"]    { --nl-hero-cutout: url(assets/characters/res019_no001-normal.png); }
+body[data-nl-character="mizuki"] { --nl-hero-cutout: url(assets/characters/res020_no001-normal.png); }
+body[data-ds-dark-theme][data-nl-character="kanade"] { --nl-hero-cutout: url(assets/characters/res017_no002-normal.png); }
+body[data-ds-dark-theme][data-nl-character="mafuyu"] { --nl-hero-cutout: url(assets/characters/res018_no002-normal.png); }
+body[data-ds-dark-theme][data-nl-character="ena"]    { --nl-hero-cutout: url(assets/characters/res019_no002-normal.png); }
+body[data-ds-dark-theme][data-nl-character="mizuki"] { --nl-hero-cutout: url(assets/characters/res020_no002-normal.png); }
 
 [data-slot="conversation.hero.brand.mark"] .nl-hero-portrait {
   -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 26%, #000 100%);
@@ -193,32 +197,49 @@ body:not([data-ds-dark-theme]) [data-dsh-surface="conversation"]:has([data-slot=
 /* ---------------------------------------------------------------------------
  * 5.35 思考指示（深度求索中）→ 角色表情包轮换
  *
- * 官方在 [data-chat-running] 的 runningIcon 里渲染鲸尾（动画层 + 静态 SVG 层）。
- * 这里把两层隐藏，::before 挂当前角色的表情包（--nl-stamp-work，按角色换）。
- * 思考时表情一直在，颜色不闪，符合「信号不是壁纸」的纪律。
+ * 官方在 [data-chat-running] 里渲染鲸尾图标：一个 aria-hidden 的 span，内含
+ * 动画层 span + 静态 svg。它的 class 是 CSS Modules 哈希名（不可依赖），所以
+ * 用结构选择器 span[aria-hidden]:has(> svg) 命中（分隔线也是 aria-hidden 的
+ * span，但没有 svg 子节点，不会误中）。两层隐藏后 ::before 挂当前角色的表情包，
+ * 每 2.4s 切下一张，6 张一轮（--nl-stamp-1..N 按角色换）。
  * ------------------------------------------------------------------------- */
-[data-chat-running] .runningIcon > * {
-  display: none;
+body[data-nl-character="kanade"] { --nl-stamp-1: url(assets/stamps/kanade/stamp0028.png); --nl-stamp-2: url(assets/stamps/kanade/stamp0010.png); --nl-stamp-3: url(assets/stamps/kanade/stamp0190.png); --nl-stamp-4: url(assets/stamps/kanade/stamp0191.png); --nl-stamp-5: url(assets/stamps/kanade/stamp0192.png); --nl-stamp-6: url(assets/stamps/kanade/stamp0193.png); }
+body[data-nl-character="mafuyu"] { --nl-stamp-1: url(assets/stamps/mafuyu/stamp0205.png); --nl-stamp-2: url(assets/stamps/mafuyu/stamp0029.png); --nl-stamp-3: url(assets/stamps/mafuyu/stamp0201.png); --nl-stamp-4: url(assets/stamps/mafuyu/stamp0202.png); --nl-stamp-5: url(assets/stamps/mafuyu/stamp0203.png); --nl-stamp-6: url(assets/stamps/mafuyu/stamp0204.png); }
+body[data-nl-character="ena"]    { --nl-stamp-1: url(assets/stamps/ena/stamp0211.png); --nl-stamp-2: url(assets/stamps/ena/stamp0030.png); --nl-stamp-3: url(assets/stamps/ena/stamp0210.png); --nl-stamp-4: url(assets/stamps/ena/stamp0212.png); --nl-stamp-5: url(assets/stamps/ena/stamp0213.png); --nl-stamp-6: url(assets/stamps/ena/stamp0214.png); }
+body[data-nl-character="mizuki"] { --nl-stamp-1: url(assets/stamps/mizuki/stamp0222.png); --nl-stamp-2: url(assets/stamps/mizuki/stamp0031.png); --nl-stamp-3: url(assets/stamps/mizuki/stamp0221.png); --nl-stamp-4: url(assets/stamps/mizuki/stamp0223.png); --nl-stamp-5: url(assets/stamps/mizuki/stamp0224.png); --nl-stamp-6: url(assets/stamps/mizuki/stamp0225.png); }
+
+@keyframes nl-stamp-cycle {
+  0% { background-image: var(--nl-stamp-1); }
+  16.67% { background-image: var(--nl-stamp-2); }
+  33.33% { background-image: var(--nl-stamp-3); }
+  50% { background-image: var(--nl-stamp-4); }
+  66.67% { background-image: var(--nl-stamp-5); }
+  83.33% { background-image: var(--nl-stamp-6); }
+  100% { background-image: var(--nl-stamp-1); }
 }
 
-[data-chat-running] .runningIcon {
+[data-chat-running] span[aria-hidden="true"]:has(> svg) > * {
+  display: none !important;
+}
+
+[data-chat-running] span[aria-hidden="true"]:has(> svg) {
   position: relative;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   flex: none;
+  overflow: visible;
+  contain: layout style;
 }
 
-[data-chat-running] .runningIcon::before {
+[data-chat-running] span[aria-hidden="true"]:has(> svg)::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--nl-stamp-work, none) center / contain no-repeat;
+  background: var(--nl-stamp-1, var(--nl-stamp-work, none)) center / contain no-repeat;
   border-radius: 4px;
-}
-
-/* 每次进入 running 态时表情轻微跳一下（回应动作，不是循环装饰） */
-[data-chat-running] .runningIcon::before {
-  animation: nl-stamp-pop .35s cubic-bezier(.34,1.56,.64,1) 1;
+  animation:
+    nl-stamp-pop .35s cubic-bezier(.34,1.56,.64,1) 1,
+    nl-stamp-cycle 14.4s step-end infinite;
 }
 
 @keyframes nl-stamp-pop {
@@ -227,7 +248,7 @@ body:not([data-ds-dark-theme]) [data-dsh-surface="conversation"]:has([data-slot=
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-chat-running] .runningIcon::before { animation: none; }
+  [data-chat-running] span[aria-hidden="true"]:has(> svg)::before { animation: none; }
 }
 
 /* ---------------------------------------------------------------------------
@@ -276,7 +297,8 @@ body:not([data-ds-dark-theme]) [data-dsh-surface="conversation"]:has([data-slot=
  * 流速取官方的缓慢横向流动（background-size 400% + 60s 循环）。
  * ------------------------------------------------------------------------- */
 [data-slot="conversation.hero.brand.mark"] + h1,
-[data-slot="conversation.hero.brand.mark"] + h2 {
+[data-slot="conversation.hero.brand.mark"] + h2,
+span:has(> [data-slot="conversation.hero.brand.mark"]) + span > span:first-child {
   background: linear-gradient(74deg, #4285F4 0%, #9B72CB 34%, #D96570 62%, var(--nl-accent) 100%);
   background-size: 400% 100%;
   -webkit-background-clip: text;
@@ -293,91 +315,14 @@ body:not([data-ds-dark-theme]) [data-dsh-surface="conversation"]:has([data-slot=
 
 @media (prefers-reduced-motion: reduce) {
   [data-slot="conversation.hero.brand.mark"] + h1,
-  [data-slot="conversation.hero.brand.mark"] + h2 {
+  [data-slot="conversation.hero.brand.mark"] + h2,
+  span:has(> [data-slot="conversation.hero.brand.mark"]) + span > span:first-child {
     animation: none;
   }
 }
 
 /* ---------------------------------------------------------------------------
- * 6. 签名装饰 —— 纯 CSS，无图片、无请求。
- *    挂在首页问候语的品牌标记上；不同角色给不同的几何。
- * ------------------------------------------------------------------------- */
-[data-slot="conversation.hero.brand.mark"] {
-  position: relative;
-}
-
-[data-slot="conversation.hero.brand.mark"]::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-  width: 2px;
-  height: 2px;
-  background: transparent;
-  box-shadow:
-    31px 0px 0 var(--dan-accent),
-    32px 0px 0 var(--dan-accent),
-    33px 0px 0 var(--dan-accent),
-    30px 2px 0 var(--dan-accent),
-    33px 2px 0 var(--dan-accent),
-    32px 4px 0 var(--dan-accent),
-    31px 6px 0 var(--dan-accent),
-    30px 8px 0 var(--dan-accent),
-    30px 10px 0 var(--dan-accent),
-    31px 10px 0 var(--dan-accent),
-    32px 10px 0 var(--dan-accent),
-    33px 10px 0 var(--dan-accent),
-    35px 0px 0 var(--dan-accent),
-    36px 0px 0 var(--dan-accent),
-    37px 0px 0 var(--dan-accent),
-    38px 0px 0 var(--dan-accent),
-    35px 2px 0 var(--dan-accent),
-    35px 4px 0 var(--dan-accent),
-    36px 4px 0 var(--dan-accent),
-    37px 4px 0 var(--dan-accent),
-    38px 4px 0 var(--dan-accent),
-    38px 6px 0 var(--dan-accent),
-    38px 8px 0 var(--dan-accent),
-    35px 8px 0 var(--dan-accent),
-    36px 10px 0 var(--dan-accent),
-    37px 10px 0 var(--dan-accent),
-    38px 10px 0 var(--dan-accent),
-    41px 2px 0 var(--dan-accent),
-    41px 8px 0 var(--dan-accent),
-    46px 0px 0 var(--dan-accent),
-    47px 0px 0 var(--dan-accent),
-    45px 2px 0 var(--dan-accent),
-    48px 2px 0 var(--dan-accent),
-    45px 4px 0 var(--dan-accent),
-    48px 4px 0 var(--dan-accent),
-    45px 6px 0 var(--dan-accent),
-    48px 6px 0 var(--dan-accent),
-    45px 8px 0 var(--dan-accent),
-    48px 8px 0 var(--dan-accent),
-    46px 10px 0 var(--dan-accent),
-    47px 10px 0 var(--dan-accent),
-    51px 0px 0 var(--dan-accent),
-    52px 0px 0 var(--dan-accent),
-    50px 2px 0 var(--dan-accent),
-    53px 2px 0 var(--dan-accent),
-    50px 4px 0 var(--dan-accent),
-    53px 4px 0 var(--dan-accent),
-    50px 6px 0 var(--dan-accent),
-    53px 6px 0 var(--dan-accent),
-    50px 8px 0 var(--dan-accent),
-    53px 8px 0 var(--dan-accent),
-    51px 10px 0 var(--dan-accent),
-    52px 10px 0 var(--dan-accent),
-    24px 2px 0 color-mix(in srgb, var(--dan-accent) 45%, transparent),
-    20px 0px 0 color-mix(in srgb, var(--dan-accent) 45%, transparent),
-    28px 0px 0 color-mix(in srgb, var(--dan-accent) 45%, transparent),
-    24px 0px 0 var(--dan-accent);
-  animation: nl-clock-tick 8s steps(1) .5s infinite;
-}
-
-/* ---------------------------------------------------------------------------
- * 7. 玻璃态 —— 背景图 / 壁纸激活时的磨砂（用官方的 body:is 写法）
+ * 6. 玻璃态 —— 背景图 / 壁纸激活时的磨砂（用官方的 body:is 写法）
  * ------------------------------------------------------------------------- */
 body:is([data-dsh-backdrop-active], [data-dsh-wallpaper-active]) [data-composer-card] {
   backdrop-filter: blur(10px);
@@ -389,7 +334,7 @@ body:is([data-dsh-backdrop-active], [data-dsh-wallpaper-active]) [data-dsh-surfa
 }
 
 /* ---------------------------------------------------------------------------
- * 8. 滚动条
+ * 7. 滚动条
  * ------------------------------------------------------------------------- */
 ::-webkit-scrollbar-thumb {
   border-radius: 9999px;
@@ -400,13 +345,10 @@ body:is([data-dsh-backdrop-active], [data-dsh-wallpaper-active]) [data-dsh-surfa
 }
 
 /* ---------------------------------------------------------------------------
- * 9. 减少动态
+ * 8. 减少动态
  * ------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   button, [role="button"], [role="tab"], a, ::-webkit-scrollbar-thumb {
     transition: none;
-  }
-  [data-slot="conversation.hero.brand.mark"]::after {
-    animation: none;
   }
 }

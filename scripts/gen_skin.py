@@ -184,21 +184,22 @@ def token_table(p, dark):
 
     # -- 状态 ---------------------------------------------------------------
     t["--dsw-alias-state-error-primary"] = "var(--nl-error)"
-    t["--dsw-alias-state-error-secondary"] = f"color-mix(in srgb, var(--nl-error) {16 if not dark else 20}%, transparent)"
+    t["--dsw-alias-state-error-secondary"] = "color-mix(in srgb, var(--nl-error) 82%, var(--nl-canvas))"
     t["--dsw-alias-state-idle-primary"] = muted_soft
     t["--dsw-alias-state-success-primary"] = "var(--nl-success)"
-    t["--dsw-alias-state-success-secondary"] = f"color-mix(in srgb, var(--nl-success) {16 if not dark else 20}%, transparent)"
-    t["--dsw-alias-state-success-tertiary"] = f"color-mix(in srgb, var(--nl-success) {10 if not dark else 12}%, transparent)"
+    t["--dsw-alias-state-success-secondary"] = "color-mix(in srgb, var(--nl-success) 82%, var(--nl-canvas))"
+    t["--dsw-alias-state-success-tertiary"] = f"color-mix(in srgb, var(--nl-success) {10 if not dark else 14}%, transparent)"
     t["--dsw-alias-state-warn-primary"] = "var(--nl-warning)"
-    t["--dsw-alias-state-warn-secondary"] = f"color-mix(in srgb, var(--nl-warning) {16 if not dark else 20}%, transparent)"
-    t["--dsw-alias-state-warn-tertiary"] = f"color-mix(in srgb, var(--nl-warning) {10 if not dark else 12}%, transparent)"
+    t["--dsw-alias-state-warn-secondary"] = "color-mix(in srgb, var(--nl-warning) 82%, var(--nl-canvas))"
+    t["--dsw-alias-state-warn-tertiary"] = f"color-mix(in srgb, var(--nl-warning) {10 if not dark else 14}%, transparent)"
     t["--dsw-alias-state-warn-label"] = body_strong if not dark else ink
     t["--dsw-alias-state-business-primary"] = accent
     t["--dsw-alias-state-business-tertiary"] = cm(A, .10 if not dark else .12)
 
     # -- 代码 diff ----------------------------------------------------------
-    t["--dsw-alias-code-diff-added"] = "var(--nl-success)"
-    t["--dsw-alias-code-diff-deleted"] = "var(--nl-error)"
+    # 官方作为行内 diff 的背景高亮使用（浅色 8%、暗色 12% 透明），不能给纯实色，否则会糊成一片绿/红块
+    t["--dsw-alias-code-diff-added"] = f"color-mix(in srgb, var(--nl-success) {10 if not dark else 14}%, transparent)"
+    t["--dsw-alias-code-diff-deleted"] = f"color-mix(in srgb, var(--nl-error) {10 if not dark else 14}%, transparent)"
     t["--dsw-alias-file-diff-added-bg"] = a(success, .10 if not dark else .14)
     t["--dsw-alias-file-diff-added-gutter"] = a(success, .18 if not dark else .22)
     t["--dsw-alias-file-diff-added-marker"] = success
@@ -559,9 +560,39 @@ body[data-ds-dark-theme] {{
 # ---------------------------------------------------------------------------
 # patches.css
 # ---------------------------------------------------------------------------
+# 每人 6 张官方表情包（与 plugins/nightcode-brand/lib/client.js 的 STAMPS 同序）。
+# 第一张以外的顺序就是思考指示的轮换顺序。
+STAMPS = {
+    "kanade": ["stamp0028", "stamp0010", "stamp0190", "stamp0191", "stamp0192", "stamp0193"],
+    "mafuyu": ["stamp0205", "stamp0029", "stamp0201", "stamp0202", "stamp0203", "stamp0204"],
+    "ena":    ["stamp0211", "stamp0030", "stamp0210", "stamp0212", "stamp0213", "stamp0214"],
+    "mizuki": ["stamp0222", "stamp0031", "stamp0221", "stamp0223", "stamp0224", "stamp0225"],
+}
+STAMP_STEP_S = 2.4  # 每张停留秒数
+
+
+def stamp_rotation_css():
+    """思考指示的表情包轮换：变量挂 body[data-nl-character]，keyframes 逐张切。"""
+    lines = []
+    for cid, stamps in STAMPS.items():
+        decl = " ".join(
+            f"--nl-stamp-{i + 1}: url(assets/stamps/{cid}/{s}.png);" for i, s in enumerate(stamps)
+        )
+        pad = " " * (6 - len(cid))
+        lines.append(f'body[data-nl-character="{cid}"]{pad} {{ {decl} }}')
+    n = len(next(iter(STAMPS.values())))
+    frames = []
+    for i in range(n):
+        frames.append(f"  {i * 100 / n:.4g}% {{ background-image: var(--nl-stamp-{i + 1}); }}")
+    frames.append(f"  100% {{ background-image: var(--nl-stamp-1); }}")
+    keyframes = "@keyframes nl-stamp-cycle {\n" + "\n".join(frames) + "\n}"
+    return "\n".join(lines) + "\n\n" + keyframes, n * STAMP_STEP_S
+
+
 def build_patches_css(p):
     r = p["radius"]
     accent = p["accent"]
+    stamp_vars, stamp_cycle = stamp_rotation_css()
     return f"""/* ============================================================================
  * {p['name']} — L3 自由选择器补丁
  *
@@ -720,11 +751,15 @@ a {{
   pointer-events: none;
 }}
 
-/* 空状态立绘：hero 出现时（=新会话/首页）右下角羽化陪伴 */
-body[data-nl-character="kanade"] {{ --nl-hero-cutout: url(assets/characters/res017_no002-normal.png); }}
-body[data-nl-character="mafuyu"] {{ --nl-hero-cutout: url(assets/characters/res018_no002-normal.png); }}
-body[data-nl-character="ena"]    {{ --nl-hero-cutout: url(assets/characters/res019_no002-normal.png); }}
-body[data-nl-character="mizuki"] {{ --nl-hero-cutout: url(assets/characters/res020_no002-normal.png); }}
+/* 空状态立绘：浅色模式用常服（no001），夜间模式用打歌服（no002） */
+body[data-nl-character="kanade"] {{ --nl-hero-cutout: url(assets/characters/res017_no001-normal.png); }}
+body[data-nl-character="mafuyu"] {{ --nl-hero-cutout: url(assets/characters/res018_no001-normal.png); }}
+body[data-nl-character="ena"]    {{ --nl-hero-cutout: url(assets/characters/res019_no001-normal.png); }}
+body[data-nl-character="mizuki"] {{ --nl-hero-cutout: url(assets/characters/res020_no001-normal.png); }}
+body[data-ds-dark-theme][data-nl-character="kanade"] {{ --nl-hero-cutout: url(assets/characters/res017_no002-normal.png); }}
+body[data-ds-dark-theme][data-nl-character="mafuyu"] {{ --nl-hero-cutout: url(assets/characters/res018_no002-normal.png); }}
+body[data-ds-dark-theme][data-nl-character="ena"]    {{ --nl-hero-cutout: url(assets/characters/res019_no002-normal.png); }}
+body[data-ds-dark-theme][data-nl-character="mizuki"] {{ --nl-hero-cutout: url(assets/characters/res020_no002-normal.png); }}
 
 [data-slot="conversation.hero.brand.mark"] .nl-hero-portrait {{
   -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 26%, #000 100%);
@@ -757,32 +792,36 @@ body:not([data-ds-dark-theme]) [data-dsh-surface="conversation"]:has([data-slot=
 /* ---------------------------------------------------------------------------
  * 5.35 思考指示（深度求索中）→ 角色表情包轮换
  *
- * 官方在 [data-chat-running] 的 runningIcon 里渲染鲸尾（动画层 + 静态 SVG 层）。
- * 这里把两层隐藏，::before 挂当前角色的表情包（--nl-stamp-work，按角色换）。
- * 思考时表情一直在，颜色不闪，符合「信号不是壁纸」的纪律。
+ * 官方在 [data-chat-running] 里渲染鲸尾图标：一个 aria-hidden 的 span，内含
+ * 动画层 span + 静态 svg。它的 class 是 CSS Modules 哈希名（不可依赖），所以
+ * 用结构选择器 span[aria-hidden]:has(> svg) 命中（分隔线也是 aria-hidden 的
+ * span，但没有 svg 子节点，不会误中）。两层隐藏后 ::before 挂当前角色的表情包，
+ * 每 {STAMP_STEP_S:g}s 切下一张，{len(next(iter(STAMPS.values())))} 张一轮（--nl-stamp-1..N 按角色换）。
  * ------------------------------------------------------------------------- */
-[data-chat-running] .runningIcon > * {{
-  display: none;
+{stamp_vars}
+
+[data-chat-running] span[aria-hidden="true"]:has(> svg) > * {{
+  display: none !important;
 }}
 
-[data-chat-running] .runningIcon {{
+[data-chat-running] span[aria-hidden="true"]:has(> svg) {{
   position: relative;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   flex: none;
+  overflow: visible;
+  contain: layout style;
 }}
 
-[data-chat-running] .runningIcon::before {{
+[data-chat-running] span[aria-hidden="true"]:has(> svg)::before {{
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--nl-stamp-work, none) center / contain no-repeat;
+  background: var(--nl-stamp-1, var(--nl-stamp-work, none)) center / contain no-repeat;
   border-radius: 4px;
-}}
-
-/* 每次进入 running 态时表情轻微跳一下（回应动作，不是循环装饰） */
-[data-chat-running] .runningIcon::before {{
-  animation: nl-stamp-pop .35s cubic-bezier(.34,1.56,.64,1) 1;
+  animation:
+    nl-stamp-pop .35s cubic-bezier(.34,1.56,.64,1) 1,
+    nl-stamp-cycle {stamp_cycle:g}s step-end infinite;
 }}
 
 @keyframes nl-stamp-pop {{
@@ -791,7 +830,7 @@ body:not([data-ds-dark-theme]) [data-dsh-surface="conversation"]:has([data-slot=
 }}
 
 @media (prefers-reduced-motion: reduce) {{
-  [data-chat-running] .runningIcon::before {{ animation: none; }}
+  [data-chat-running] span[aria-hidden="true"]:has(> svg)::before {{ animation: none; }}
 }}
 
 /* ---------------------------------------------------------------------------
@@ -840,7 +879,8 @@ body:not([data-ds-dark-theme]) [data-dsh-surface="conversation"]:has([data-slot=
  * 流速取官方的缓慢横向流动（background-size 400% + 60s 循环）。
  * ------------------------------------------------------------------------- */
 [data-slot="conversation.hero.brand.mark"] + h1,
-[data-slot="conversation.hero.brand.mark"] + h2 {{
+[data-slot="conversation.hero.brand.mark"] + h2,
+span:has(> [data-slot="conversation.hero.brand.mark"]) + span > span:first-child {{
   background: linear-gradient(74deg, #4285F4 0%, #9B72CB 34%, #D96570 62%, var(--nl-accent) 100%);
   background-size: 400% 100%;
   -webkit-background-clip: text;
@@ -857,30 +897,14 @@ body:not([data-ds-dark-theme]) [data-dsh-surface="conversation"]:has([data-slot=
 
 @media (prefers-reduced-motion: reduce) {{
   [data-slot="conversation.hero.brand.mark"] + h1,
-  [data-slot="conversation.hero.brand.mark"] + h2 {{
+  [data-slot="conversation.hero.brand.mark"] + h2,
+  span:has(> [data-slot="conversation.hero.brand.mark"]) + span > span:first-child {{
     animation: none;
   }}
 }}
 
 /* ---------------------------------------------------------------------------
- * 6. 签名装饰 —— 纯 CSS，无图片、无请求。
- *    挂在首页问候语的品牌标记上；不同角色给不同的几何。
- * ------------------------------------------------------------------------- */
-[data-slot="conversation.hero.brand.mark"] {{
-  position: relative;
-}}
-
-[data-slot="conversation.hero.brand.mark"]::after {{
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-{build_signature(p)[1]}
-}}
-
-/* ---------------------------------------------------------------------------
- * 7. 玻璃态 —— 背景图 / 壁纸激活时的磨砂（用官方的 body:is 写法）
+ * 6. 玻璃态 —— 背景图 / 壁纸激活时的磨砂（用官方的 body:is 写法）
  * ------------------------------------------------------------------------- */
 body:is([data-dsh-backdrop-active], [data-dsh-wallpaper-active]) [data-composer-card] {{
   backdrop-filter: blur(10px);
@@ -892,7 +916,7 @@ body:is([data-dsh-backdrop-active], [data-dsh-wallpaper-active]) [data-dsh-surfa
 }}
 
 /* ---------------------------------------------------------------------------
- * 8. 滚动条
+ * 7. 滚动条
  * ------------------------------------------------------------------------- */
 ::-webkit-scrollbar-thumb {{
   border-radius: 9999px;
@@ -903,63 +927,14 @@ body:is([data-dsh-backdrop-active], [data-dsh-wallpaper-active]) [data-dsh-surfa
 }}
 
 /* ---------------------------------------------------------------------------
- * 9. 减少动态
+ * 8. 减少动态
  * ------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {{
   button, [role="button"], [role="tab"], a, ::-webkit-scrollbar-thumb {{
     transition: none;
   }}
-  [data-slot="conversation.hero.brand.mark"]::after {{
-    animation: none;
-  }}
 }}
 """
-
-
-def build_signature(p):
-    """25時的签名装饰：像素「25:00」时钟 + 缎带结。
-
-    母题依据（mizuki-design-language）：25 点深夜与聊天软件是组合的世界观
-    装置；缎带是瑞希的第一母题、组合记号位的情感符号。颜色全走
-    --dan-accent（角色变量），切角色即时变色。纯 box-shadow 像素画，
-    无图片、无请求。"""
-    G = "var(--dan-accent)"
-    D = "color-mix(in srgb, var(--dan-accent) 45%, transparent)"
-    digits = {
-        "2": [(1,0),(2,0),(3,0),(0,1),(3,1),(2,2),(1,3),(0,4),(0,5),(1,5),(2,5),(3,5)],
-        "5": [(0,0),(1,0),(2,0),(3,0),(0,1),(0,2),(1,2),(2,2),(3,2),(3,3),(3,4),(0,4),(1,5),(2,5),(3,5)],
-        "0": [(1,0),(2,0),(0,1),(3,1),(0,2),(3,2),(0,3),(3,3),(0,4),(3,4),(1,5),(2,5)],
-        ":": [(1,1),(1,4)],
-    }
-    dots = []
-    x0 = 30
-    for i, ch in enumerate("25:00"):
-        ox = x0 + i * 5
-        for (x, y) in digits[ch]:
-            dots.append(f"{ox + x}px {y * 2}px 0 {G}")
-    # 缎带结：时钟左上角一个小蝴蝶结
-    dots.append(f"{x0 - 6}px 2px 0 {D}")
-    dots.append(f"{x0 - 10}px 0px 0 {D}")
-    dots.append(f"{x0 - 2}px 0px 0 {D}")
-    dots.append(f"{x0 - 6}px 0px 0 {G}")
-    marks = (
-        "  width: 2px;\n  height: 2px;\n  background: transparent;\n"
-        "  box-shadow:\n    " + ",\n    ".join(dots) + ";\n"
-        "  animation: nl-clock-tick 8s steps(1) .5s infinite;"
-    )
-    kf = (
-        "@keyframes nl-clock-tick {\n"
-        "  0%, 24%   { opacity: 1; }\n"
-        "  25%, 49%  { opacity: .78; }\n"
-        "  50%, 74%  { opacity: 1; }\n"
-        "  75%, 100% { opacity: .78; }\n"
-        "}\n"
-        "@keyframes nl-ribbon-breathe {\n"
-        "  0%, 100% { filter: brightness(.92); }\n"
-        "  50%      { filter: brightness(1.08); }\n"
-        "}\n"
-    )
-    return kf, marks
 
 
 # ---------------------------------------------------------------------------

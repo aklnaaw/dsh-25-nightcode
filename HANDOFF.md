@@ -180,17 +180,15 @@ python3 scripts/cut_avatars.py
 
 **已完成**：
 - 皮肤全套（126 token 亮暗双面、四人专属主题面、对比度全达标）
-- 插件（品牌位头像、favicon 表情包、问候语按人设语言规范、设置页立绘卡片）
+- 插件（品牌位头像、侧栏底部四人头像排点谁切谁、favicon 表情包、问候语按人设语言规范、设置页立绘卡片）
 - 素材（四人抠图 8 张、表情包 24 张、logo、SEKAI 背景采样、自动裁头像脚本）
+- 预览截图（`scripts/render/` 渲染生成 `skins/nightcode/preview/{light,dark}.jpg`）
+- 运维脚本与文档（`scripts/install.sh` 改为单皮肤 `nightcode`、`AGENTS.md`、git 初始提交）
 - Gemini 设计审查（12 条方案已落地：基底染色、阴影轮廓环、冷钢荒原亮面、侧栏竖条、错误态故障）
 
-**未完成（按优先级）**：
-1. **master 强刷验证侧栏头像**（上一轮刚修完结构损坏，还没得到反馈）
-2. 侧栏四人头像排（点谁切谁，master 提过想要）
-3. 真机截图预览（skins/nightcode/preview/ 还是空的，skin.json 引用了 preview 路径）
-4. README（master 要求缓一缓）与 AGENTS.md
-5. git 初始提交（**仓库还没有任何 commit**——这次修 client.js 时差点无法回滚，先提交一次！）
-6. install.sh 还是 anime-theme 的四套逻辑，未改成单皮肤版
+**待完成**：
+1. **master 强刷浏览器实机验收**（侧栏品牌头像、四人头像排即时切换、问候语与亮暗面效果）
+2. 面向使用者的 `README.md`（master 要求缓一缓）与 `plugins/nightcode-brand/README.md` 同步更新
 
 ---
 

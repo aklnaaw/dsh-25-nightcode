@@ -214,28 +214,28 @@ window.__ModuleLoader__.load({
 			return "晚上好";
 		}
 
-		/* 第 0 步永远是时段问候，也就是第一次打开看到的那句。 */
+		/* 第 0 步永远是时段问候，也就是第一次打开看到的那句；后面不拼接角色名。 */
 		function greetingLine(character) {
 			var lines = character && Array.isArray(character.greetings) && character.greetings.length
 				? character.greetings : [];
 			var step = currentStep();
-			var base = step === 0 || lines.length === 0
+			return step === 0 || lines.length === 0
 				? timeGreeting()
 				: lines[(step - 1) % lines.length];
-			/* 不再读「名字」偏好：那套身份编辑属于品牌插件的职责，这个仓库不重复它。
-			 * 称呼直接用 characters.json 里的角色名。 */
-			var name = (character && character.name) || "";
-			return name ? base + "，" + name : base;
 		}
 
 		var HEADLINES = ["探索未至之境", "Into the Unknown"];
 		var PRODUCT = "DeepSeek Harness";
+		var BADGE_MAP = { "预览版": "25:00", "Preview": "25:00" };
+		var PLACEHOLDER_MAP = {
+			"描述你想要构建的内容, / 调用指令, @ 文件或对话": "25:00，在 Nightcord 发送消息…  / 调用指令, @ 文件或对话",
+			"Describe what you want to build, / commands, @ files or sessions": "25:00, message in Nightcord…  / commands, @ files or sessions",
+		};
 
 		/* ------------------------------------------------------------------
-		 * 改写两个槽位暴露不了的字符串：首屏标题与浏览器标签标题。
+		 * 改写槽位暴露不了的界面文案：首屏标题、徽标、输入框占位符与标签标题。
 		 *
-		 * 按已知原文**精确匹配**（绝不用子串），并留一份原文以便卸载时还原。
-		 * 代价：官方哪天改了文案，替换会落空；此时标记与字标不受影响。
+		 * 按已知原文**精确匹配**，并留一份原文以便卸载时还原。
 		 * ------------------------------------------------------------------ */
 		function installBrandText(getCharacter) {
 			var originals = [];
@@ -247,14 +247,26 @@ window.__ModuleLoader__.load({
 			function rewriteTitle() {
 				var raw = document.title || "";
 				if (raw.indexOf(PRODUCT) === -1) return;
-				var next = raw.split(PRODUCT).join("DSH");
+				var next = raw.split(PRODUCT).join("25時、Nightcord");
 				if (next !== raw) document.title = next;
 			}
 
 			function findHeadline() {
-				var nodes = document.querySelectorAll("h1, h2, [data-slot='conversation.hero.brand.mark'] + *");
+				var nodes;
+				try {
+					nodes = document.querySelectorAll(
+						"h1, h2, [data-slot='conversation.hero.brand.mark'] + *, " +
+						"span:has(> [data-slot='conversation.hero.brand.mark']) + span > span:first-child"
+					);
+				} catch (e) {
+					nodes = document.querySelectorAll("h1, h2, [data-slot='conversation.hero.brand.mark'] + *");
+				}
 				var found = [];
 				for (var i = 0; i < nodes.length; i++) {
+					if (nodes[i].getAttribute("data-nl-original") !== null) {
+						found.push(nodes[i]);
+						continue;
+					}
 					var t = (nodes[i].textContent || "").trim();
 					for (var j = 0; j < HEADLINES.length; j++) {
 						if (t === HEADLINES[j]) { found.push(nodes[i]); break; }
@@ -277,12 +289,35 @@ window.__ModuleLoader__.load({
 				}
 			}
 
+			function rewriteStaticMap(selector, map) {
+				var nodes;
+				try { nodes = document.querySelectorAll(selector); } catch (e) { return; }
+				for (var i = 0; i < nodes.length; i++) {
+					var node = nodes[i];
+					var raw = node.getAttribute("data-nl-original");
+					if (raw === null) {
+						var cur = (node.textContent || "").trim();
+						if (!Object.prototype.hasOwnProperty.call(map, cur)) continue;
+						remember(node, node.textContent);
+						node.setAttribute("data-nl-original", cur);
+						raw = cur;
+					}
+					var want = map[raw];
+					if (want !== undefined && node.textContent !== want) node.textContent = want;
+				}
+			}
+
 			var observer = null;
 			var timer = null;
 
 			function run() {
 				rewriteTitle();
 				rewriteHeadline();
+				rewriteStaticMap(
+					"span:has(> [data-slot='conversation.hero.brand.mark']) + span > span:last-child, [class*='_previewBadge']",
+					BADGE_MAP
+				);
+				rewriteStaticMap("[data-composer-placeholder]", PLACEHOLDER_MAP);
 			}
 
 			function schedule() {
@@ -417,12 +452,27 @@ window.__ModuleLoader__.load({
 			return release;
 		}
 
+		function switchCharacterState(character) {
+			var wantedSkin = character.skin || character.id;
+			return fetchJson(ROUTE_STATE, {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({ character: character.id, skin: wantedSkin }),
+			}).then(function (data) {
+				if (data === null) return null;
+				publishState({
+					character: data.character,
+					skin: data.skin || wantedSkin,
+				});
+				return data;
+			});
+		}
+
 		/* ------------------------------------------------------------------
 		 * 设置页：一个角色一个小方块，点一下就整套切换。
 		 *
 		 * 「整套」= 角色（标记、字标、问候语、图标）+ 配套皮肤。角色和皮肤在同一次
 		 * 提交里写，所以不会出现「牌子换了、配色没换」的中间态。
-		 * 皮肤要刷新页面才生效（样式表在索引渲染时注入），所以切换后提示一次。
 		 * ------------------------------------------------------------------ */
 		function BrandSection() {
 			var state = useBrandState();
@@ -441,27 +491,17 @@ window.__ModuleLoader__.load({
 
 			function switchTo(character) {
 				var wantedSkin = character.skin || character.id;
-				var installed = skins.some(function (s) { return s.id === wantedSkin; });
 				setBusy(character.id);
-				fetchJson(ROUTE_STATE, {
-					method: "POST",
-					headers: { "content-type": "application/json" },
-					body: JSON.stringify({ character: character.id, skin: wantedSkin }),
-				}).then(function (data) {
+				switchCharacterState(character).then(function (data) {
 					setBusy("");
 					if (data === null) {
 						setNote("切换失败：宿主半边没有响应。");
 						return;
 					}
-					publishState({
-						character: data.character,
-						skin: data.skin || wantedSkin,
-					});
 					if (data.skinSwitched) {
-						setNote("已切到「" + character.name + "」，皮肤也换成 " + wantedSkin +
-							" 了。刷新页面后配色与图标一起生效。");
+						setNote("已切到「" + character.name + "」，配色、品牌与图标已同步更新。");
 					} else {
-						setNote("已切到「" + character.name + "」，但它的皮肤 " + wantedSkin +
+						setNote("已切到「" + character.name + "」，但皮肤 " + wantedSkin +
 							" 还没装 —— 只换了品牌层。跑一次 scripts/install.sh 就有了。");
 					}
 					fetchJson(ROUTE_SKINS).then(function (d) { if (d !== null) setSkinData(d); });
@@ -546,15 +586,25 @@ window.__ModuleLoader__.load({
 			"box-shadow:0 2px 8px color-mix(in srgb,var(--dan-card-accent) 30%,transparent);",
 			"transition:transform .15s ease}",
 			".dan-card:hover .dan-card-portrait{transform:translateY(-2px) scale(1.06)}",
-			".nl-hero-portrait{position:absolute;left:100%;bottom:-40px;margin-left:12px;",
-			"width:180px;height:auto;max-height:300px;object-fit:contain;object-position:bottom;",
+			"div:has(> span > [data-slot=\"conversation.hero.brand.mark\"]){position:relative}",
+			"span:has(> [data-slot=\"conversation.hero.brand.mark\"]),",
+			"span:has(> [data-slot=\"conversation.hero.brand.mark\"]) + span{position:relative;z-index:1}",
+			".nl-hero-portrait{position:absolute;left:50%;bottom:100%;margin-bottom:-16px;z-index:0;",
+			"transform:translateX(-50%);",
+			"width:184px;height:auto;max-height:280px;object-fit:contain;object-position:bottom;",
 			"opacity:.16;pointer-events:none;user-select:none;",
 			"filter:drop-shadow(0 4px 16px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 30%,transparent));}",
 			"@media (max-width:900px){.nl-hero-portrait{display:none}}",
-			".nl-hero-stamp{position:absolute;left:100%;bottom:210px;margin-left:120px;",
+			".nl-hero-stamp{position:absolute;left:calc(50% + 72px);bottom:calc(100% + 148px);z-index:2;",
 			"width:88px;height:88px;object-fit:contain;transform:rotate(6deg);",
-			"pointer-events:none;user-select:none;opacity:.9;",
+			"pointer-events:auto;cursor:pointer;user-select:none;opacity:.92;",
+			"animation:nl-hero-stamp-pop .28s cubic-bezier(.34,1.56,.64,1) 1;",
+			"transition:transform .16s ease,opacity .16s ease;",
 			"filter:drop-shadow(0 3px 10px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 35%,transparent));}",
+			".nl-hero-stamp:hover{opacity:1;transform:rotate(3deg) scale(1.07)}",
+			".nl-hero-stamp:active{transform:rotate(6deg) scale(.96)}",
+			"@keyframes nl-hero-stamp-pop{0%{opacity:0;transform:rotate(6deg) scale(.75)}100%{opacity:.92;transform:rotate(6deg) scale(1)}}",
+			"@media (prefers-reduced-motion:reduce){.nl-hero-stamp{animation:none;transition:none}}",
 			"@media (max-width:900px){.nl-hero-stamp{display:none}}",
 			".dan-card-body{display:flex;flex-direction:column;gap:2px;min-width:0}",
 			".dan-card-name{font-size:13px;font-weight:600}",
@@ -566,30 +616,54 @@ window.__ModuleLoader__.load({
 			".dan-note{min-height:16px;margin-top:10px;font-size:12px;color:var(--dsw-alias-label-secondary)}",
 			".dan-page-foot{margin-top:6px;font-size:11px;color:var(--dsw-alias-label-tertiary)}",
 			".dan-legal{margin-top:12px;font-size:11px;line-height:1.6;color:var(--dsw-alias-label-tertiary)}",
+			".nl-switcher{display:flex;align-items:center;justify-content:space-between;gap:6px;",
+			"padding:5px 8px;margin:0 0 4px;border-radius:10px;",
+			"border:1px solid var(--dsw-alias-border-l1);",
+			"background:var(--dsw-alias-bg-layer-1)}",
+			".nl-switcher-rail{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;",
+			"padding:3px;width:40px;margin:0 auto 4px;border-radius:10px}",
+			".nl-switcher-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;",
+			"padding:0;margin:0;border:2px solid transparent;border-radius:9999px;",
+			"background:transparent;cursor:pointer;opacity:.68;",
+			"transition:opacity .15s ease,transform .15s ease,border-color .15s ease,box-shadow .15s ease}",
+			".nl-switcher-btn:hover{opacity:1;transform:translateY(-1px)}",
+			".nl-switcher-btn.is-active{opacity:1;border-color:var(--nl-sw-accent,var(--dsw-alias-brand-primary));",
+			"box-shadow:0 0 0 2px color-mix(in srgb,var(--nl-sw-accent,var(--dsw-alias-brand-primary)) 24%,transparent);",
+			"transform:scale(1.06)}",
+			".nl-switcher-btn:disabled{cursor:progress;opacity:.5}",
+			".nl-switcher-av{width:28px;height:28px;border-radius:50%;object-fit:cover;display:block}",
+			".nl-switcher-rail .nl-switcher-btn{border-width:1.5px}",
+			".nl-switcher-rail .nl-switcher-av{width:14px;height:14px}",
 		].join("");
 
-		/* 行内运行指示器那几行文案是写死的，槽位里没有它们的位置。 */
+		/* 行内运行指示器那几行文案是写死的，槽位里没有它们的位置。
+		 * 只改 TextShimmer 内部的 _text_ 节点，保留 RunningWhaleTail（表情包容器）不动。 */
 		function installRunningLabel() {
-			var ours = "深度求索中";
-			var replacement = "思考中";
-			var originals = [];
-			var observer = null;
+			function replaceText(raw) {
+				if (!raw) return raw;
+				if (raw.indexOf("深度求索中") !== -1) return raw.split("深度求索中").join("思考中");
+				if (raw.indexOf("Deep Diving") !== -1) return raw.split("Deep Diving").join("Thinking");
+				return raw;
+			}
 
 			function targets() {
-				var out = [];
-				var nodes = document.querySelectorAll("[data-chat-running]");
-				for (var i = 0; i < nodes.length; i++) {
-					var t = (nodes[i].textContent || "").trim();
-					if (t === ours) out.push(nodes[i]);
-				}
-				return out;
+				return document.querySelectorAll(
+					"[data-chat-running] [class*='_runningText'] [class*='_text_']"
+				);
 			}
 
 			function paint(node) {
-				if (node.getAttribute("data-nl-running") !== null) return;
-				originals.push({ node: node, text: node.textContent });
-				node.setAttribute("data-nl-running", "1");
-				node.textContent = replacement;
+				if (node.hasAttribute("data-shimmer-text")) {
+					var attr = node.getAttribute("data-shimmer-text");
+					var nextAttr = replaceText(attr);
+					if (nextAttr !== attr) node.setAttribute("data-shimmer-text", nextAttr);
+					return;
+				}
+				if (node.firstChild && node.firstChild.nodeType === 3) {
+					var val = node.firstChild.nodeValue;
+					var nextVal = replaceText(val);
+					if (nextVal !== val) node.firstChild.nodeValue = nextVal;
+				}
 			}
 
 			function repaint() {
@@ -597,26 +671,29 @@ window.__ModuleLoader__.load({
 				for (var i = 0; i < list.length; i++) paint(list[i]);
 			}
 
-			var timer = null;
-			function schedule() {
-				if (timer !== null) return;
-				timer = setTimeout(function () { timer = null; repaint(); }, 120);
+			var observer = new MutationObserver(repaint);
+
+			function scan() {
+				var list = targets();
+				for (var i = 0; i < list.length; i++) {
+					observer.observe(list[i], {
+						childList: true,
+						subtree: true,
+						characterData: true,
+						attributes: true,
+						attributeFilter: ["data-shimmer-text"],
+					});
+				}
+				repaint();
 			}
 
-			repaint();
-			observer = new MutationObserver(schedule);
-			observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+			scan();
+			var rootObserver = new MutationObserver(scan);
+			rootObserver.observe(document.documentElement, { childList: true, subtree: true });
 
 			return function () {
-				if (observer !== null) observer.disconnect();
-				if (timer !== null) clearTimeout(timer);
-				for (var i = originals.length - 1; i >= 0; i--) {
-					try {
-						if (originals[i].node.isConnected) originals[i].node.textContent = originals[i].text;
-						originals[i].node.removeAttribute("data-nl-running");
-					} catch (e) { /* 节点可能已经被换掉 */ }
-				}
-				originals = [];
+				rootObserver.disconnect();
+				observer.disconnect();
 			};
 		}
 
@@ -652,12 +729,33 @@ window.__ModuleLoader__.load({
 			ena:    "assets/characters/avatar-ena.png",
 			mizuki: "assets/characters/avatar-mizuki.png",
 		};
+		/* 浅色模式用常服（no001），夜间模式用打歌服（no002）。 */
 		var PORTRAITS = {
-			kanade: "assets/characters/res017_no002-normal.png",
-			mafuyu: "assets/characters/res018_no002-normal.png",
-			ena:    "assets/characters/res019_no002-normal.png",
-			mizuki: "assets/characters/res020_no002-normal.png",
+			kanade: { light: "assets/characters/res017_no001-normal.png", dark: "assets/characters/res017_no002-normal.png" },
+			mafuyu: { light: "assets/characters/res018_no001-normal.png", dark: "assets/characters/res018_no002-normal.png" },
+			ena:    { light: "assets/characters/res019_no001-normal.png", dark: "assets/characters/res019_no002-normal.png" },
+			mizuki: { light: "assets/characters/res020_no001-normal.png", dark: "assets/characters/res020_no002-normal.png" },
 		};
+
+		function isDarkTheme() {
+			try {
+				return !!(typeof document !== "undefined" && document.body &&
+					document.body.hasAttribute && document.body.hasAttribute("data-ds-dark-theme"));
+			} catch (e) { return false; }
+		}
+
+		function useDarkTheme() {
+			var pair = React.useState(isDarkTheme);
+			var dark = pair[0], setDark = pair[1];
+			React.useEffect(function () {
+				setDark(isDarkTheme());
+				if (typeof document === "undefined" || !document.body || typeof MutationObserver === "undefined") return undefined;
+				var ob = new MutationObserver(function () { setDark(isDarkTheme()); });
+				ob.observe(document.body, { attributes: true, attributeFilter: ["data-ds-dark-theme"] });
+				return function () { ob.disconnect(); };
+			}, []);
+			return dark;
+		}
 
 		function avatarUrl(src) {
 			return ROUTE_ASSET + "?path=" + encodeURIComponent(src);
@@ -712,40 +810,160 @@ window.__ModuleLoader__.load({
 				(character && character.wordmark) || (character && character.name) || "25時");
 		}
 
+		/* 首屏表情包：每 STAMP_ROTATE_MS 自动换下一张；点一下立刻换。
+		 * 切角色时从该角色的随机一张重新开始。减少动态偏好下不自动轮换。 */
+		var STAMP_ROTATE_MS = 15000;
+
+		function prefersReducedMotion() {
+			try {
+				return typeof window !== "undefined" && window.matchMedia &&
+					window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			} catch (e) { return false; }
+		}
+
 		function HeroBrandMark() {
 			var state = useBrandState();
 			var chars = useCharacters();
+			var dark = useDarkTheme();
 			var character = state ? characterById(chars, state.character) : null;
-			var stampRef = React.useRef(null);
+			var charId = character ? character.id : null;
+			var stamps = (charId && STAMPS[charId]) || [];
+			var n = stamps.length;
+
+			var stampState = React.useState(function () {
+				return { id: charId, index: n ? Math.floor(Math.random() * n) : 0 };
+			});
+			var stamp = stampState[0], setStamp = stampState[1];
+			var index = stamp.id === charId ? stamp.index : 0;
+
+			React.useEffect(function () {
+				setStamp(function (prev) {
+					if (prev.id === charId) return prev;
+					return { id: charId, index: n ? Math.floor(Math.random() * n) : 0 };
+				});
+			}, [charId, n]);
+
+			function next() {
+				if (!n) return;
+				setStamp(function (prev) {
+					var cur = prev.id === charId ? prev.index : 0;
+					return { id: charId, index: (cur + 1) % n };
+				});
+			}
+
+			React.useEffect(function () {
+				if (!n || prefersReducedMotion()) return undefined;
+				var timer = setInterval(next, STAMP_ROTATE_MS);
+				return function () { clearInterval(timer); };
+			}, [charId, n]);
+
 			var children = [h(CharacterAvatar, { key: "nl-avatar", size: 32, withAccent: true })];
 
-			var portrait = character && PORTRAITS[character.id];
+			var portraitSet = character && PORTRAITS[character.id];
+			var portrait = portraitSet && (dark ? portraitSet.dark : portraitSet.light);
 			if (portrait) {
 				children.push(h("img", {
-					key: "nl-portrait",
+					key: "nl-portrait-" + character.id + "-" + (dark ? "dark" : "light"),
 					className: "nl-hero-portrait",
 					src: avatarUrl(portrait),
 					alt: "",
 					loading: "eager",
 				}));
-				var stamps = STAMPS[character.id];
-				if (stamps && stamps.length) {
-					if (!stampRef.current || stampRef.current.id !== character.id) {
-						stampRef.current = {
-							id: character.id,
-							pick: stamps[Math.floor(Math.random() * stamps.length)],
-						};
-					}
-					children.push(h("img", {
-						key: "nl-stamp",
-						className: "nl-hero-stamp",
-						src: avatarUrl("assets/stamps/" + character.id + "/" + stampRef.current.pick + ".png"),
-						alt: "",
-						loading: "eager",
-					}));
-				}
 			}
-			return h("div", { className: "nl-hero-wrap", style: { position: "relative" } }, children);
+			if (n) {
+				var pick = stamps[index % n];
+				children.push(h("img", {
+					// key 随表情变：重新挂载以重放弹出动画
+					key: "nl-stamp-" + charId + "-" + pick,
+					className: "nl-hero-stamp",
+					src: avatarUrl("assets/stamps/" + charId + "/" + pick + ".png"),
+					alt: "",
+					title: "点一下换一张表情",
+					loading: "eager",
+					draggable: false,
+					onClick: function (e) {
+						if (e && e.stopPropagation) e.stopPropagation();
+						next();
+					},
+				}));
+			}
+			return h("div", { className: "nl-hero-wrap", style: { display: "inline-flex", alignItems: "center" } }, children);
+		}
+
+		/* ------------------------------------------------------------------
+		 * 侧栏底部四人头像排：点谁切谁（展开态 4 连横排，收起态 2x2 紧凑格）。
+		 * ------------------------------------------------------------------ */
+		function SidebarSwitcher(props) {
+			var wide = !!(props && props.wide);
+			var state = useBrandState();
+			var chars = useCharacters();
+			var busyState = React.useState("");
+			var busy = busyState[0], setBusy = busyState[1];
+			var failedState = React.useState({});
+			var failed = failedState[0], setFailed = failedState[1];
+
+			if (!chars || !chars.length) return null;
+			var current = state && state.character;
+			var avSize = wide ? 28 : 14;
+
+			function onPick(character) {
+				if (busy || character.id === current) return;
+				setBusy(character.id);
+				switchCharacterState(character).then(function () {
+					setBusy("");
+				});
+			}
+
+			return h("div", {
+				className: wide ? "nl-switcher" : "nl-switcher nl-switcher-rail",
+				role: "group",
+				"aria-label": "25时角色切换",
+			},
+				chars.map(function (character) {
+					var active = current === character.id;
+					var rel = AVATARS[character.id];
+					var showImg = rel && !failed[character.id];
+					var tip = character.name + (character.handle ? " (" + character.handle + ")" : "") +
+						(active ? " · 当前" : " · 点击切换");
+					return h("button", {
+						key: character.id,
+						type: "button",
+						className: "nl-switcher-btn" + (active ? " is-active" : ""),
+						disabled: !!busy,
+						title: tip,
+						"aria-label": tip,
+						"aria-pressed": active ? "true" : "false",
+						style: { "--nl-sw-accent": character.accent },
+						onClick: function () { onPick(character); },
+					},
+						showImg
+							? h("img", {
+								className: "nl-switcher-av",
+								src: avatarUrl(rel),
+								alt: character.name,
+								width: avSize,
+								height: avSize,
+								onError: function () {
+									setFailed(function (prev) {
+										var next = Object.assign({}, prev);
+										next[character.id] = true;
+										return next;
+									});
+								},
+							})
+							: h("span", {
+								className: "nl-switcher-av",
+								style: {
+									display: "inline-flex",
+									alignItems: "center",
+									justifyContent: "center",
+									background: "var(--dsw-alias-bg-layer-2)",
+									color: character.accent,
+								},
+							}, h(Mark, { size: wide ? 16 : 10, mark: character.mark, label: character.name })),
+					);
+				}),
+			);
 		}
 
 		function apply(ctx) {
@@ -820,9 +1038,20 @@ window.__ModuleLoader__.load({
 
 			slots.inject("settings.section", function () {
 				return slots.register(
-					{ name: "settings.section", id: "nightcode-brand", order: 52, label: "25时角色" },
+					{ name: "settings.section", id: "nightcode-brand", order: 52, label: "25时、ナイトコードで" },
 					BrandSection,
 				);
+			});
+
+			slots.inject("sidebar.footer.action", function () {
+				try {
+					return slots.register(
+						{ name: "sidebar.footer.action", id: "nightcode-switcher", order: 12 },
+						function (props) { return h(SidebarSwitcher, { wide: !!(props && props.wide) }); },
+					);
+				} catch (e) {
+					return function () {};
+				}
 			});
 		}
 

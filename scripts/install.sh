@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# 把皮肤拷进 $DSH_HOME/skins/。
+# 把 nightcode 皮肤拷进 $DSH_HOME/skins/nightcode/。
 #
 # 契约：**只补缺，不覆盖**。
 # 已经存在（你手改过、或是更新过的版本）的文件原样留着，所以重复跑是安全的。
 # 想强制覆盖加 --force。
 #
 # 用法:
-#   ./scripts/install.sh              # 四套全装
-#   ./scripts/install.sh bocchi ryo   # 只装这两套
+#   ./scripts/install.sh              # 安装 / 补缺 nightcode 皮肤
 #   ./scripts/install.sh --force      # 覆盖已存在的文件
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -26,7 +25,7 @@ for arg in "$@"; do
 done
 
 if [ ${#WANT[@]} -eq 0 ]; then
-  WANT=(bocchi nijika ryo kita)
+  WANT=(nightcode)
 fi
 
 mkdir -p "$SKINS_ROOT"
@@ -53,5 +52,4 @@ for id in "${WANT[@]}"; do
   echo "  $id  → $dst  源 $total 个文件（新增 $((after-before))，保留 $((total-(after-before)))）"
 done
 
-echo "完成。在 设置 → Claude-X（或 皮肤中心）里点中对应角色。"
-echo "皮肤中心：切换即时生效；独立皮肤插件：刷新一下页面。"
+echo "完成。在「设置 → 25时角色」或侧栏底部头像排点击切换角色（配色与品牌实时联动）。"
