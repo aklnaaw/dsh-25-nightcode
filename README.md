@@ -23,14 +23,6 @@
 
 ---
 
-## 预览
-
-| 浅色 · 苍白面 | 夜间 · 夜面 |
-| --- | --- |
-| ![](skins/nightcode/preview/light.jpg) | ![](skins/nightcode/preview/dark.jpg) |
-
----
-
 ## 安装与使用
 
 将插件 link 到 DSH Web profile：
