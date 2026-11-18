@@ -7,3 +7,4 @@ scripts/.font-cache/
 scripts/render/out/
 scripts/render/.chrome-profile/
 _cache/
+client.js.err
