@@ -8,3 +8,5 @@ scripts/render/out/
 scripts/render/.chrome-profile/
 _cache/
 client.js.err
+HANDOFF.md
+gemini设计审查.md
