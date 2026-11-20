@@ -13,13 +13,16 @@
  * ========================================================================== */
 
 /* ---------------------------------------------------------------------------
- * 1. 调色别名 —— 只读，供本文件内部复用；真正的取色全在 skin.css 的 token 层。
+ * 1. 调色别名 & 图鉴物理曲线 Token —— 供本文件复用；取色全走 skin.css token 层。
  * ------------------------------------------------------------------------- */
 :root {
-  --dan-radius-md: 8px;
-  --dan-radius-lg: 14px;
-  --dan-radius-xl: 20px;
-  --dan-pill: 28px;
+  --dan-radius-md: 10px;
+  --dan-radius-lg: 16px;
+  --dan-radius-xl: 22px;
+  --dan-pill: 26px;
+  --nl-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --nl-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --nl-ease-out: cubic-bezier(0, 0, 0.2, 1);
 }
 
 /* ---------------------------------------------------------------------------
@@ -37,51 +40,406 @@ h1 { letter-spacing: -0.02em; }
 }
 
 /* ---------------------------------------------------------------------------
- * 3. 圆角阶梯 —— 本套皮肤的几何性格
+ * 3. 全局画布与 5 阶色调层级（Elevation · Empty SEKAI × 25:00 Nightcord）
+ * ------------------------------------------------------------------------- */
+/* 左侧栏：角色冷雾/夜紫下沉面板 + 顶底弥散辉光 + 1px 高光分割线 */
+[data-dsh-surface="sidebar"],
+[data-pane="sidebar"],
+div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) {
+  background-color: var(--dsw-specific-sidebar-fill);
+  background-image:
+    radial-gradient(130% 55% at 0% 0%, color-mix(in srgb, var(--nl-accent) 18%, transparent) 0%, transparent 65%),
+    radial-gradient(120% 50% at 100% 100%, color-mix(in srgb, var(--nl-accent) 12%, transparent) 0%, transparent 70%);
+  border-right: 1px solid color-mix(in srgb, var(--nl-accent) 28%, var(--dsw-alias-border-l2));
+  box-shadow: inset -1px 0 0 color-mix(in srgb, #ffffff 22%, transparent);
+}
+
+body[data-ds-dark-theme] [data-dsh-surface="sidebar"],
+body[data-ds-dark-theme] [data-pane="sidebar"],
+body[data-ds-dark-theme] div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) {
+  border-right: 1px solid color-mix(in srgb, var(--nl-accent) 24%, var(--dsw-alias-border-l2));
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--nl-accent) 8%, transparent);
+}
+
+/* 主画布背景：直接命中 DSH 真实对话根容器 div:has(> [data-conversation-content])，
+ * 避免被内层 .wSkVaW_root 的实色 bg-base 盖住，让 Empty SEKAI 135° 斜线 + 顶底辉光在首屏与对话页全程透出 */
+body:not([data-dsh-backdrop-active]):not([data-dsh-wallpaper-active]) [data-dsh-surface="conversation"],
+body:not([data-dsh-backdrop-active]):not([data-dsh-wallpaper-active]) div:has(> [data-conversation-content]) {
+  background-color: var(--dsw-alias-bg-base);
+  background-image:
+    radial-gradient(680px 340px at 50% 4%, color-mix(in srgb, var(--nl-accent) 22%, transparent) 0%, transparent 72%),
+    radial-gradient(780px 280px at 50% 98%, color-mix(in srgb, var(--nl-accent) 16%, transparent) 0%, transparent 75%),
+    repeating-linear-gradient(
+      135deg,
+      transparent 0px,
+      transparent 68px,
+      color-mix(in srgb, var(--nl-accent) 7%, transparent) 68px,
+      color-mix(in srgb, var(--nl-accent) 7%, transparent) 69px,
+      transparent 69px,
+      transparent 82px,
+      color-mix(in srgb, var(--nl-accent) 4%, transparent) 82px,
+      color-mix(in srgb, var(--nl-accent) 4%, transparent) 83px
+    );
+}
+
+body[data-ds-dark-theme]:not([data-dsh-backdrop-active]):not([data-dsh-wallpaper-active]) [data-dsh-surface="conversation"],
+body[data-ds-dark-theme]:not([data-dsh-backdrop-active]):not([data-dsh-wallpaper-active]) div:has(> [data-conversation-content]) {
+  background-color: var(--dsw-alias-bg-base);
+  background-image:
+    radial-gradient(700px 360px at 50% 4%, color-mix(in srgb, var(--nl-accent) 20%, transparent) 0%, transparent 72%),
+    radial-gradient(780px 260px at 50% 98%, color-mix(in srgb, var(--nl-accent) 15%, transparent) 0%, transparent 75%),
+    repeating-linear-gradient(
+      135deg,
+      transparent 0px,
+      transparent 68px,
+      color-mix(in srgb, var(--nl-accent) 6%, transparent) 68px,
+      color-mix(in srgb, var(--nl-accent) 6%, transparent) 69px,
+      transparent 69px,
+      transparent 82px,
+      color-mix(in srgb, var(--nl-accent) 3%, transparent) 82px,
+      color-mix(in srgb, var(--nl-accent) 3%, transparent) 83px
+    );
+}
+
+[data-conversation-content],
+[data-conversation-scroll] {
+  background: transparent;
+}
+
+[data-composer-seat] {
+  background: linear-gradient(
+    180deg,
+    transparent 0px,
+    color-mix(in srgb, var(--nl-canvas) 78%, transparent) 38px
+  );
+}
+
+/* 顶部对话导航栏 Top App Bar：毛玻璃底条 + Segmented Control 分段切换标签 */
+header:has([data-conversation-header-leading]) {
+  background: color-mix(in srgb, var(--nl-accent) 4%, color-mix(in srgb, var(--nl-canvas) 82%, transparent));
+  border-bottom: 1px solid color-mix(in srgb, var(--nl-accent) 20%, var(--dsw-alias-border-l1));
+  backdrop-filter: blur(12px);
+}
+
+header:has([data-conversation-header-leading]) [role="tablist"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--nl-accent) 9%, var(--dsw-alias-bg-layer-1));
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 24%, var(--dsw-alias-border-l1));
+}
+
+header:has([data-conversation-header-leading]) [role="tab"] {
+  border-radius: 9999px;
+  padding: 3px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border-bottom: none !important;
+}
+
+header:has([data-conversation-header-leading]) [role="tab"]::before,
+header:has([data-conversation-header-leading]) [role="tab"]::after {
+  display: none !important;
+}
+
+header:has([data-conversation-header-leading]) [role="tab"][aria-selected="true"] {
+  background: color-mix(in srgb, var(--nl-accent) 26%, transparent);
+  color: var(--nl-accent-text);
+  font-weight: 700;
+  box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--nl-accent) 34%, transparent);
+}
+
+/* ---------------------------------------------------------------------------
+ * 3.1 侧栏重塑：M3 Expressive 胶囊「+ 新会话」主按钮 + 导航微移 + 选中态发光轨
+ * ------------------------------------------------------------------------- */
+/* 「+ 新会话」胶囊化主行动按钮（紧跟在品牌头区 [data-window-drag] 后的按钮） */
+div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button,
+[data-dsh-surface="sidebar"] [data-window-drag] + button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--nl-accent) 24%, var(--dsw-alias-bg-layer-1)) 0%,
+    color-mix(in srgb, var(--nl-accent) 10%, var(--dsw-alias-bg-layer-1)) 100%
+  );
+  border: 1.5px solid color-mix(in srgb, var(--nl-accent) 52%, transparent);
+  color: var(--nl-accent-text);
+  font-weight: 600;
+  box-shadow:
+    0 6px 16px -6px color-mix(in srgb, var(--nl-accent) 36%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--nl-accent) 24%, transparent);
+  transition: transform 220ms var(--nl-ease-spring), box-shadow 220ms var(--nl-ease-emphasized),
+              border-color 200ms ease, background 200ms ease;
+}
+
+div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button::after,
+[data-dsh-surface="sidebar"] [data-window-drag] + button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 36%, color-mix(in srgb, var(--nl-accent) 22%, transparent) 50%, transparent 64%);
+  background-size: 220% 100%;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+
+div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button:hover::after,
+[data-dsh-surface="sidebar"] [data-window-drag] + button:hover::after {
+  opacity: 1;
+  animation: nl-shimmer-sweep 1.8s ease-in-out infinite;
+}
+
+div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button:hover,
+[data-dsh-surface="sidebar"] [data-window-drag] + button:hover {
+  transform: translateY(-1.5px);
+  border-color: color-mix(in srgb, var(--nl-accent) 78%, transparent);
+  box-shadow:
+    0 10px 22px -6px color-mix(in srgb, var(--nl-accent) 52%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--nl-accent) 36%, transparent);
+}
+
+div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button:active,
+[data-dsh-surface="sidebar"] [data-window-drag] + button:active {
+  transform: scale(0.96);
+}
+
+/* 侧栏导航与工作区 Tree View 条目：悬停顺滑右移 4px，选中态胶囊渐变 + 左侧发光竖轨 */
+div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > nav button,
+[data-dsh-part="sidebar-entry"],
+[role="treeitem"] {
+  border-radius: 11px;
+  transition: transform 200ms var(--nl-ease-emphasized), background-color 180ms ease,
+              color 180ms ease, box-shadow 200ms ease;
+}
+
+div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > nav button:hover,
+[data-dsh-part="sidebar-entry"]:hover,
+[role="treeitem"]:hover {
+  transform: translateX(4px);
+}
+
+[data-dsh-part="sidebar-entry"][aria-selected="true"],
+[role="treeitem"][aria-selected="true"],
+div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) [aria-current="page"] {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--nl-accent) 24%, transparent) 0%,
+    color-mix(in srgb, var(--nl-accent) 8%, transparent) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 34%, transparent);
+  box-shadow:
+    inset 3.5px 0 0 var(--nl-accent-text),
+    0 4px 12px -4px color-mix(in srgb, var(--nl-accent) 26%, transparent);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------------
+ * 3.2 悬浮输入舱 Floating Composer（26px 圆角 + 双层呼吸 Focus Ring + 胶囊 Chip）
  * ------------------------------------------------------------------------- */
 [data-composer-card] {
   border-radius: var(--dan-pill);
-  border: 1px solid var(--dsw-alias-border-l1);
-  background: var(--dsw-specific-input-major);
-  transition: border-color .15s ease, box-shadow .15s ease;
+  border: 1.5px solid color-mix(in srgb, var(--nl-accent) 30%, var(--dsw-alias-border-l2));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--nl-accent) 5%, transparent) 0%, transparent 48%),
+    color-mix(in srgb, var(--dsw-specific-input-major) 94%, transparent);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 14px 36px -12px color-mix(in srgb, var(--nl-accent) 26%, transparent),
+    0 2px 8px color-mix(in srgb, #000000 5%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 48%, transparent);
+  transition: transform 240ms var(--nl-ease-emphasized), border-color 220ms ease, box-shadow 240ms ease;
+}
+
+body[data-ds-dark-theme] [data-composer-card] {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--nl-accent) 7%, transparent) 0%, transparent 50%),
+    color-mix(in srgb, var(--dsw-specific-input-major) 90%, transparent);
+  box-shadow:
+    0 18px 42px -12px rgba(0, 0, 0, .62),
+    0 0 28px -8px color-mix(in srgb, var(--nl-accent) 28%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--nl-accent) 14%, transparent);
 }
 
 [data-composer-card]:focus-within {
-  border-color: color-mix(in srgb, var(--dan-accent) 55%, var(--dsw-alias-border-l1));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dan-accent) 16%, transparent);
+  transform: translateY(-1.5px);
+  border-color: color-mix(in srgb, var(--nl-accent) 78%, var(--dsw-alias-border-l2));
+  animation: nl-focus-pulse 3.2s ease-in-out infinite;
 }
 
+@keyframes nl-focus-pulse {
+  0%, 100% {
+    box-shadow:
+      0 14px 38px -10px color-mix(in srgb, var(--nl-accent) 26%, transparent),
+      0 0 0 2px color-mix(in srgb, var(--nl-accent) 44%, transparent),
+      0 0 0 6px color-mix(in srgb, var(--nl-accent) 14%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 18px 44px -8px color-mix(in srgb, var(--nl-accent) 36%, transparent),
+      0 0 0 2.5px color-mix(in srgb, var(--nl-accent) 70%, transparent),
+      0 0 0 10px color-mix(in srgb, var(--nl-accent) 5%, transparent);
+  }
+}
+
+/* 输入舱顶部与内部的胶囊 Chip */
+[data-dsh-part="composer-chip"],
+[data-composer-chip],
+[data-composer-dock] button[aria-haspopup] {
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 24%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--dsw-specific-input-major) 78%, transparent);
+  backdrop-filter: blur(10px);
+  transition: transform 180ms var(--nl-ease-spring), border-color 180ms ease, background-color 180ms ease;
+}
+
+[data-dsh-part="composer-chip"]:hover,
+[data-composer-chip]:hover,
+[data-composer-dock] button[aria-haspopup]:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--nl-accent) 58%, transparent);
+}
+
+/* ---------------------------------------------------------------------------
+ * 3.3 弹窗 / 浮层（Modal Scale In + Popover；绝不给全屏容器 [data-shell-overlay] 加 blur）
+ * ------------------------------------------------------------------------- */
 [role="dialog"],
-[data-dsh-surface="overlay"],
-[data-shell-overlay] {
-  border: 1px solid var(--dsw-alias-border-l1);
-  border-radius: var(--dan-radius-lg);
+[data-dsh-surface="overlay"] {
+  border: 1.5px solid color-mix(in srgb, var(--nl-accent) 30%, var(--dsw-alias-border-l2));
+  border-radius: var(--dan-radius-xl);
   box-shadow: var(--dsw-shadow-lv3);
+  backdrop-filter: blur(14px);
+  animation: nl-modal-scale-in 240ms var(--nl-ease-emphasized) 1;
 }
 
-[data-dsh-surface="sidebar"],
-[data-pane="sidebar"] {
-  border-right: 1px solid var(--dsw-alias-border-l1);
+[role="menu"],
+[role="listbox"] {
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 26%, var(--dsw-alias-border-l2));
+  box-shadow: var(--dsw-shadow-lv2);
+  backdrop-filter: blur(14px);
+  transform-origin: top center;
+  animation: nl-popover-in 180ms var(--nl-ease-out) 1;
 }
 
-[data-chat-flow-kind="user"],
+@keyframes nl-modal-scale-in {
+  0%   { opacity: 0; transform: scale(0.95) translateY(6px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes nl-popover-in {
+  0%   { opacity: 0; transform: scale(0.95) translateY(-4px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ---------------------------------------------------------------------------
+ * 3.4 对话流卡片（Slide In + Nightcord 不对称气泡 + 终端发光轨 Accordion）
+ * ------------------------------------------------------------------------- */
+[data-chat-turn] {
+  animation: nl-slide-in-up 260ms var(--nl-ease-emphasized) 1;
+}
+
+@keyframes nl-slide-in-up {
+  0%   { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* 用户气泡：绝不给外层 100% 宽的 [data-chat-flow-kind="user"] 行容器上底色，
+ * 精准命中内部紧凑的 userStack > bubble 节点，给 Nightcord 不对称胶囊圆角 (20px 20px 6px 20px) */
+[data-chat-flow-kind="user"] {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+[data-chat-flow-kind="user"] > div > div:first-child > div:first-child:not([data-message-attachments]),
+[data-chat-flow-kind="user"] > div > div:first-child > [data-message-attachments] + div {
+  border-radius: 20px 20px 6px 20px !important;
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 42%, transparent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--nl-accent) 22%, var(--dsw-alias-bg-layer-1)) 0%,
+    color-mix(in srgb, var(--nl-accent) 10%, var(--dsw-alias-bg-layer-1)) 100%
+  ) !important;
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--nl-accent) 26%, transparent);
+}
+
+/* 工具调用 / 工作流 / Markdown 代码块：Nightcord 终端左侧 3.5px 发光轨卡片
+ * （注意：绝不给 [data-chat-flow-kind="turn-process"] 加框，运行中它是 0px 空节点，加框会变成一条横线） */
 [data-chat-flow-kind="tool-call"],
 [data-chat-flow-kind="workflow-run"],
-[data-chat-flow-kind="turn-process"] {
-  border-radius: var(--dan-radius-lg);
+.md-code-block,
+div:has(> div > [data-code-block-banner]) {
+  border-radius: 14px !important;
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 30%, var(--dsw-alias-border-l2)) !important;
+  border-left: 3.5px solid var(--nl-accent-text) !important;
+  background: color-mix(in srgb, var(--dsw-specific-input-major) 88%, transparent) !important;
+  box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--nl-accent) 26%, transparent);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 
-[data-chat-flow-kind="tool-call"],
-[data-chat-flow-kind="workflow-run"] {
-  border: 1px solid var(--dsw-alias-border-l1);
-  background: var(--dsw-alias-bg-layer-1);
+[data-chat-flow-kind="tool-call"]:hover,
+[data-chat-flow-kind="workflow-run"]:hover,
+.md-code-block:hover,
+div:has(> div > [data-code-block-banner]):hover {
+  border-color: color-mix(in srgb, var(--nl-accent) 52%, var(--dsw-alias-border-l2)) !important;
+  border-left-color: var(--nl-accent) !important;
+}
+
+/* 思考过程 ReasoningRow ([data-variant="think"])：清晰呈现思考标题、摘要和展开正文 */
+[data-variant="think"] {
+  border-radius: 12px;
+  border-left: 2.5px solid color-mix(in srgb, var(--nl-accent) 62%, transparent);
+  background: color-mix(in srgb, var(--nl-accent) 7%, transparent);
+  padding: 2px 10px;
+}
+
+[data-variant="think"][data-expanded] {
+  padding: 6px 12px 10px;
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 24%, var(--dsw-alias-border-l1));
+  border-left: 3px solid var(--nl-accent-text);
+  background: color-mix(in srgb, var(--dsw-specific-input-major) 78%, transparent);
+}
+
+[data-variant="think"] [data-disclosure-row] {
+  color: var(--nl-body-strong) !important;
+}
+
+[data-code-block-banner] {
+  background: color-mix(in srgb, var(--nl-accent) 11%, transparent) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--nl-accent) 18%, var(--dsw-alias-border-l1));
+  border-top-right-radius: 13px;
+  border-top-left-radius: 10px;
+}
+
+/* 输入舱内发送按钮圆形胶囊化 + 微光 */
+[data-composer-card] button[type="submit"],
+[data-composer-card] button[aria-label*="发送"],
+[data-composer-card] button[aria-label*="Send"],
+[data-composer-card] button[aria-label*="停止"],
+[data-composer-card] button[aria-label*="Stop"] {
+  border-radius: 9999px !important;
+  box-shadow: 0 4px 14px -2px color-mix(in srgb, var(--nl-accent) 48%, transparent);
+}
+
+[data-composer-card] button[type="submit"]:hover,
+[data-composer-card] button[aria-label*="发送"]:hover,
+[data-composer-card] button[aria-label*="Send"]:hover {
+  transform: scale(1.07);
+}
+
+[data-composer-card] button[type="submit"]:active,
+[data-composer-card] button[aria-label*="发送"]:active,
+[data-composer-card] button[aria-label*="Send"]:active {
+  transform: scale(0.92);
 }
 
 /* 注意：这里**不设** overflow:hidden —— 这些节点装着工具输出与思考文本，
  * 剪裁只可能丢信息。 */
 
-[data-dsh-part="sidebar-entry"],
-[role="treeitem"][aria-selected="true"],
 button,
 [role="button"],
 [role="tab"],
@@ -89,18 +447,15 @@ button,
   border-radius: var(--dan-radius-md);
 }
 
-[data-dsh-part="composer-chip"] {
-  border-radius: var(--dan-pill);
-}
-
 [role="tooltip"] {
-  border-radius: 6px;
+  border-radius: 8px;
   font-family: var(--dsw-font-family);
   font-size: 12px;
+  animation: nl-popover-in 150ms var(--nl-ease-out) 1;
 }
 
 /* ---------------------------------------------------------------------------
- * 4. 焦点环 —— 用本角色的强调色
+ * 4. 焦点环 & 微交互（Micro-interaction）
  * ------------------------------------------------------------------------- */
 :focus-visible {
   outline: 2px solid var(--dan-accent);
@@ -111,8 +466,12 @@ button,
 [role="button"],
 [role="tab"],
 a {
-  transition: background-color .13s ease, border-color .13s ease,
-              color .13s ease, opacity .13s ease;
+  transition: background-color 180ms var(--nl-ease-emphasized),
+              border-color 180ms var(--nl-ease-emphasized),
+              color 180ms var(--nl-ease-emphasized),
+              transform 200ms var(--nl-ease-spring),
+              box-shadow 200ms var(--nl-ease-emphasized),
+              opacity 160ms ease;
 }
 
 /* ---------------------------------------------------------------------------
@@ -137,7 +496,7 @@ a {
 }
 
 /* ---------------------------------------------------------------------------
- * 5.3 官方素材落位：组合 logo 落款 / 空状态立绘 / 表情彩蛋
+ * 5.3 官方素材落位：组合 logo 落款 / 空状态舞台立绘 / 表情彩蛋
  *
  * 素材是 SEGA/Colorful Palette 官方游戏资产，皮肤目录内相对路径，
  * 私人主题自用。素材全部走 body[data-nl-character] 变量挂载，
@@ -152,7 +511,7 @@ a {
   width: 112px;
   height: 49px;
   background: url(assets/brand/25ji-logo-bordered.png) left bottom / contain no-repeat;
-  opacity: .14;
+  opacity: .12;
   pointer-events: none;
 }
 
@@ -167,13 +526,12 @@ body[data-ds-dark-theme][data-nl-character="ena"]    { --nl-hero-cutout: url(ass
 body[data-ds-dark-theme][data-nl-character="mizuki"] { --nl-hero-cutout: url(assets/characters/res020_no002-normal.png); }
 
 [data-slot="conversation.hero.brand.mark"] .nl-hero-portrait {
-  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 26%, #000 100%);
-  mask-image: linear-gradient(to top, transparent 0%, #000 26%, #000 100%);
-  transition: opacity .25s ease;
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 28%, #000 100%);
+  mask-image: linear-gradient(to top, transparent 0%, #000 28%, #000 100%);
+  transition: opacity 280ms var(--nl-ease-emphasized);
 }
-[data-slot="conversation.hero.brand.mark"] .nl-hero-portrait:hover { opacity: .3; }
 
-/* 表情彩蛋：hero 品牌标记 hover 时探头打招呼 */
+/* 表情彩蛋变量 */
 body[data-nl-character="kanade"] { --nl-stamp-greet: url(assets/stamps/kanade/stamp0190.png); }
 body[data-nl-character="mafuyu"] { --nl-stamp-greet: url(assets/stamps/mafuyu/stamp0201.png); }
 body[data-nl-character="ena"]    { --nl-stamp-greet: url(assets/stamps/ena/stamp0210.png); }
@@ -183,25 +541,13 @@ body[data-nl-character="mafuyu"] { --nl-stamp-work: url(assets/stamps/mafuyu/sta
 body[data-nl-character="ena"]    { --nl-stamp-work: url(assets/stamps/ena/stamp0211.png); }
 body[data-nl-character="mizuki"] { --nl-stamp-work: url(assets/stamps/mizuki/stamp0222.png); }
 
-[data-slot="conversation.hero.brand.mark"] .nl-hero-stamp {
-  transition: opacity .18s ease, transform .18s ease;
-}
-
-/* 亮色空状态的钢架斜线：采样自空白 SEKAI 背景，纯 CSS 还原 */
-body:not([data-ds-dark-theme]) [data-dsh-surface="conversation"]:has([data-slot="conversation.hero.brand.mark"]) {
-  background-image:
-    linear-gradient(125deg, transparent 74%, rgba(46, 47, 65, .035) 74.2%, rgba(46, 47, 65, .035) 76%, transparent 76.2%),
-    linear-gradient(125deg, transparent 81%, rgba(51, 52, 72, .025) 81.2%, rgba(51, 52, 72, .025) 82%, transparent 82.2%);
+@keyframes nl-shimmer-sweep {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
 /* ---------------------------------------------------------------------------
- * 5.35 思考指示（深度求索中）→ 角色表情包轮换
- *
- * 官方在 [data-chat-running] 里渲染鲸尾图标：一个 aria-hidden 的 span，内含
- * 动画层 span + 静态 svg。它的 class 是 CSS Modules 哈希名（不可依赖），所以
- * 用结构选择器 span[aria-hidden]:has(> svg) 命中（分隔线也是 aria-hidden 的
- * span，但没有 svg 子节点，不会误中）。两层隐藏后 ::before 挂当前角色的表情包，
- * 每 2.4s 切下一张，6 张一轮（--nl-stamp-1..N 按角色换）。
+ * 5.35 思考指示（思考中）→ 角色表情包 Pop In 轮换 + Shimmer
  * ------------------------------------------------------------------------- */
 body[data-nl-character="kanade"] { --nl-stamp-1: url(assets/stamps/kanade/stamp0028.png); --nl-stamp-2: url(assets/stamps/kanade/stamp0010.png); --nl-stamp-3: url(assets/stamps/kanade/stamp0190.png); --nl-stamp-4: url(assets/stamps/kanade/stamp0191.png); --nl-stamp-5: url(assets/stamps/kanade/stamp0192.png); --nl-stamp-6: url(assets/stamps/kanade/stamp0193.png); }
 body[data-nl-character="mafuyu"] { --nl-stamp-1: url(assets/stamps/mafuyu/stamp0205.png); --nl-stamp-2: url(assets/stamps/mafuyu/stamp0029.png); --nl-stamp-3: url(assets/stamps/mafuyu/stamp0201.png); --nl-stamp-4: url(assets/stamps/mafuyu/stamp0202.png); --nl-stamp-5: url(assets/stamps/mafuyu/stamp0203.png); --nl-stamp-6: url(assets/stamps/mafuyu/stamp0204.png); }
@@ -218,17 +564,39 @@ body[data-nl-character="mizuki"] { --nl-stamp-1: url(assets/stamps/mizuki/stamp0
   100% { background-image: var(--nl-stamp-1); }
 }
 
+/* 思考指示胶囊容器：毛玻璃圆角胶囊包裹 40px 清晰表情包 + 思考文字，去掉多馀内嵌分割线 */
+[data-chat-running] {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 4px 16px 4px 6px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--dsw-specific-input-major) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 42%, var(--dsw-alias-border-l2));
+  box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--nl-accent) 26%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+[data-chat-running] > span[aria-hidden="true"]:not(:has(> svg)) {
+  display: none !important;
+}
+
 [data-chat-running] span[aria-hidden="true"]:has(> svg) > * {
   display: none !important;
 }
 
 [data-chat-running] span[aria-hidden="true"]:has(> svg) {
   position: relative;
-  width: 22px;
-  height: 22px;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px;
+  min-height: 40px;
   flex: none;
-  overflow: visible;
-  contain: layout style;
+  overflow: visible !important;
+  contain: layout style !important;
 }
 
 [data-chat-running] span[aria-hidden="true"]:has(> svg)::before {
@@ -236,75 +604,53 @@ body[data-nl-character="mizuki"] { --nl-stamp-1: url(assets/stamps/mizuki/stamp0
   position: absolute;
   inset: 0;
   background: var(--nl-stamp-1, var(--nl-stamp-work, none)) center / contain no-repeat;
-  border-radius: 4px;
+  border-radius: 8px;
+  filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--nl-accent) 36%, transparent));
   animation:
-    nl-stamp-pop .35s cubic-bezier(.34,1.56,.64,1) 1,
+    nl-stamp-pop .38s var(--nl-ease-spring) 1,
     nl-stamp-cycle 14.4s step-end infinite;
 }
 
 @keyframes nl-stamp-pop {
-  0%   { transform: scale(.6); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-chat-running] span[aria-hidden="true"]:has(> svg)::before { animation: none; }
+  0%   { transform: scale(.55) rotate(-8deg); opacity: 0; }
+  70%  { transform: scale(1.08) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
 }
 
 /* ---------------------------------------------------------------------------
- * 5.4 侧栏频道竖条 / composer 微光 / 错误态故障
- *
- * 侧栏当前项左侧 3px 竖条：还原 25時聊天软件「当前频道」的视觉习惯。
- * composer 顶部 5% 角色色微光：像凌晨 25 点的屏幕反光，几乎看不见但存在。
- * 碎心 + 故障感只给错误态（mizuki-design-language 纪律）：色差抖动一次。
+ * 5.4 错误态（Error State · Shake + 25時碎心双色故障偏移）
  * ------------------------------------------------------------------------- */
-[data-dsh-part="sidebar-entry"][aria-selected="true"],
-[role="treeitem"][aria-selected="true"] {
-  box-shadow: inset 3px 0 0 var(--dan-accent);
-}
-
-[data-composer-card] {
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--dan-accent) 5%, transparent) 0%,
-    transparent 52%
-  );
-}
-
 [aria-invalid="true"],
 [data-dsh-state="error"] {
   border-color: var(--dsw-alias-state-error-primary);
-  animation: nl-error-glitch .22s steps(2) 1;
+  animation: nl-error-shake 380ms var(--nl-ease-emphasized) 1;
 }
 
-@keyframes nl-error-glitch {
-  0%   { transform: translateX(0); }
-  35%  { transform: translateX(-2px); }
-  70%  { transform: translateX(2px); }
-  100% { transform: translateX(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [aria-invalid="true"], [data-dsh-state="error"] { animation: none; }
+@keyframes nl-error-shake {
+  0%, 100% { transform: translateX(0); box-shadow: none; }
+  20% { transform: translateX(-6px); box-shadow: -2.5px 0 0 rgba(255, 82, 119, .55), 2.5px 0 0 rgba(110, 220, 255, .55); }
+  40% { transform: translateX(5px); box-shadow: 2.5px 0 0 rgba(255, 82, 119, .55), -2.5px 0 0 rgba(110, 220, 255, .55); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
 }
 
 /* ---------------------------------------------------------------------------
- * 5.5 问候语渐变 —— Gemini 融合信号的落点
+ * 5.5 问候语极光流光（Aurora Wash + Blur Transition）
  *
  * 融合渐变（gemini-design-language 接口规则）：蓝 #4285F4 → 紫 #9B72CB →
- * 珊瑚 #D96570 → 角色形象色（var(--nl-accent)）。终点落在角色色上，
- * 切角色即时变色。渐变是**信号不是壁纸**：只上问候语一处，别的位置不用。
- * 流速取官方的缓慢横向流动（background-size 400% + 60s 循环）。
+ * 珊瑚 #D96570 → 角色形象色（var(--nl-accent-text)）。
  * ------------------------------------------------------------------------- */
 [data-slot="conversation.hero.brand.mark"] + h1,
 [data-slot="conversation.hero.brand.mark"] + h2,
 span:has(> [data-slot="conversation.hero.brand.mark"]) + span > span:first-child {
-  background: linear-gradient(74deg, #4285F4 0%, #9B72CB 34%, #D96570 62%, var(--nl-accent) 100%);
-  background-size: 400% 100%;
+  background: linear-gradient(95deg, #4285F4 0%, #9B72CB 34%, #D96570 64%, var(--nl-accent-text) 100%);
+  background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: nl-gradient-flow 60s linear infinite;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  animation: nl-gradient-flow 12s ease-in-out infinite, nl-blur-reveal 340ms var(--nl-ease-emphasized) 1;
 }
 
 @keyframes nl-gradient-flow {
@@ -313,24 +659,22 @@ span:has(> [data-slot="conversation.hero.brand.mark"]) + span > span:first-child
   100% { background-position: 0% 50%; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="conversation.hero.brand.mark"] + h1,
-  [data-slot="conversation.hero.brand.mark"] + h2,
-  span:has(> [data-slot="conversation.hero.brand.mark"]) + span > span:first-child {
-    animation: none;
-  }
+@keyframes nl-blur-reveal {
+  0%   { opacity: 0; filter: blur(6px); transform: translateY(6px); }
+  100% { opacity: 1; filter: blur(0px); transform: translateY(0); }
 }
 
 /* ---------------------------------------------------------------------------
  * 6. 玻璃态 —— 背景图 / 壁纸激活时的磨砂（用官方的 body:is 写法）
  * ------------------------------------------------------------------------- */
 body:is([data-dsh-backdrop-active], [data-dsh-wallpaper-active]) [data-composer-card] {
-  backdrop-filter: blur(10px);
-  background: color-mix(in srgb, var(--dsw-specific-input-major) 78%, transparent);
+  backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--dsw-specific-input-major) 76%, transparent);
 }
 
-body:is([data-dsh-backdrop-active], [data-dsh-wallpaper-active]) [data-dsh-surface="sidebar"] {
-  backdrop-filter: blur(10px);
+body:is([data-dsh-backdrop-active], [data-dsh-wallpaper-active]) [data-dsh-surface="sidebar"],
+body:is([data-dsh-backdrop-active], [data-dsh-wallpaper-active]) div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) {
+  backdrop-filter: blur(12px);
 }
 
 /* ---------------------------------------------------------------------------
@@ -345,10 +689,25 @@ body:is([data-dsh-backdrop-active], [data-dsh-wallpaper-active]) [data-dsh-surfa
 }
 
 /* ---------------------------------------------------------------------------
- * 8. 减少动态
+ * 8. 无障碍减少动态（Reduced Motion · 图鉴纪律：降级为纯 Fade）
  * ------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  button, [role="button"], [role="tab"], a, ::-webkit-scrollbar-thumb {
-    transition: none;
+  button, [role="button"], [role="tab"], a, ::-webkit-scrollbar-thumb,
+  [data-composer-card], [data-dsh-part="composer-chip"], [data-composer-chip],
+  div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > nav button,
+  [data-dsh-part="sidebar-entry"], [role="treeitem"] {
+    transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    transform: none !important;
+  }
+  [data-composer-card]:focus-within,
+  div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button::after,
+  [data-chat-running] span[aria-hidden="true"]:has(> svg)::before,
+  [aria-invalid="true"], [data-dsh-state="error"],
+  [role="dialog"], [data-dsh-surface="overlay"],
+  [role="menu"], [role="listbox"], [role="tooltip"], [data-chat-turn],
+  [data-slot="conversation.hero.brand.mark"] + h1,
+  [data-slot="conversation.hero.brand.mark"] + h2,
+  span:has(> [data-slot="conversation.hero.brand.mark"]) + span > span:first-child {
+    animation: none !important;
   }
 }

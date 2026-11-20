@@ -1,7 +1,7 @@
 window.__ModuleLoader__.load({
 	id: "dsh-nightcode-brand",
 	factory: (require) => {
-		console.log("[nightcode-brand] client.js v0.2.0 已加载（占位+全局刷新方案）");
+		console.log("[nightcode-brand] client.js v2.0.0 已加载（25時 v2 Expressive 重设计）");
 		var module = { exports: {} };
 		var exports = module.exports;
 		Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
@@ -525,6 +525,12 @@ window.__ModuleLoader__.load({
 							ena: "assets/characters/avatar-ena.png",
 							mizuki: "assets/characters/avatar-mizuki.png",
 						}[character.id];
+						var watermark = {
+							kanade: "K",
+							mafuyu: "◇",
+							ena: "◰",
+							mizuki: "⋈",
+						}[character.id] || "25";
 						return h("button", {
 							key: character.id, type: "button",
 							className: "dan-card" + (active ? " is-active" : ""),
@@ -540,10 +546,11 @@ window.__ModuleLoader__.load({
 							}) : h("span", { className: "dan-card-mark" }, h(Mark, { size: 26, mark: character.mark })),
 							h("span", { className: "dan-card-body" },
 								h("span", { className: "dan-card-name" }, character.name),
-								h("span", { className: "dan-card-en" }, character.nameEn),
+								h("span", { className: "dan-card-en" }, character.nameEn + " · " + character.accent),
 								h("span", { className: "dan-card-tag" }, character.tagline),
 							),
-							active ? h("span", { className: "dan-card-badge" }, "当前") : null,
+							h("span", { className: "dan-card-watermark", "aria-hidden": "true" }, watermark),
+							active ? h("span", { className: "dan-card-badge" }, "当前 ONLINE") : null,
 						);
 					}),
 				),
@@ -566,74 +573,188 @@ window.__ModuleLoader__.load({
 		 * 识别色，本来就该不一样。
 		 * ------------------------------------------------------------------ */
 		var CSS = [
+			/* --- 1. 设置弹窗 2x2 Bento Grid 角色卡 --- */
 			".dan-page{padding:4px 0 8px}",
-			".dan-page-lead{margin-bottom:14px;font-size:12px;color:var(--dsw-alias-label-secondary)}",
-			".dan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px}",
-			".dan-card{display:flex;align-items:flex-start;gap:10px;position:relative;text-align:left;",
-			"padding:12px;cursor:pointer;font:inherit;",
-			"border:1px solid var(--dsw-alias-border-l1);border-radius:12px;",
+			".dan-page-lead{margin-bottom:14px;font-size:12.5px;color:var(--dsw-alias-label-secondary)}",
+			".dan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}",
+			"@media (max-width:560px){.dan-grid{grid-template-columns:1fr}}",
+			".dan-card{display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;text-align:left;",
+			"padding:14px 15px;cursor:pointer;font:inherit;",
+			"border:1.5px solid var(--dsw-alias-border-l1);border-radius:18px;",
 			"background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);",
-			"transition:border-color .13s ease,background-color .13s ease}",
-			".dan-card:hover{background:var(--dsw-alias-interactive-bg-hover)}",
-			".dan-card.is-active{border-color:var(--dan-card-accent,var(--dsw-alias-brand-primary))}",
+			"transition:transform 260ms cubic-bezier(.34,1.56,.64,1),border-color 200ms ease,box-shadow 200ms ease,background-color 200ms ease}",
+			".dan-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--dan-card-accent,var(--dsw-alias-brand-primary)) 70%,transparent)}",
+			".dan-card.is-active{border-color:var(--dan-card-accent,var(--dsw-alias-brand-primary));",
+			"background:linear-gradient(135deg,color-mix(in srgb,var(--dan-card-accent,var(--dsw-alias-brand-primary)) 16%,var(--dsw-alias-bg-layer-1)) 0%,var(--dsw-alias-bg-layer-1) 85%);",
+			"box-shadow:0 10px 24px -8px color-mix(in srgb,var(--dan-card-accent,var(--dsw-alias-brand-primary)) 36%,transparent),",
+			"0 0 0 3px color-mix(in srgb,var(--dan-card-accent,var(--dsw-alias-brand-primary)) 18%,transparent)}",
 			".dan-card:disabled{opacity:.6;cursor:progress}",
 			".dan-card-mark{flex:0 0 auto;display:flex;align-items:center;justify-content:center;",
-			"width:38px;height:38px;border-radius:10px;",
+			"width:44px;height:44px;border-radius:12px;",
 			"background:var(--dan-card-accent,var(--dsw-alias-brand-primary));",
 			"color:var(--dsw-alias-label-primary-inverted)}",
-			".dan-card-portrait{flex:none;width:56px;height:56px;border-radius:50%;object-fit:contain;",
+			".dan-card-portrait{flex:none;width:52px;height:52px;border-radius:14px;object-fit:cover;position:relative;z-index:2;",
 			"border:2px solid var(--dan-card-accent,var(--dsw-alias-brand-primary));",
-			"box-shadow:0 2px 8px color-mix(in srgb,var(--dan-card-accent) 30%,transparent);",
-			"transition:transform .15s ease}",
-			".dan-card:hover .dan-card-portrait{transform:translateY(-2px) scale(1.06)}",
-			"div:has(> span > [data-slot=\"conversation.hero.brand.mark\"]){position:relative}",
-			"span:has(> [data-slot=\"conversation.hero.brand.mark\"]),",
-			"span:has(> [data-slot=\"conversation.hero.brand.mark\"]) + span{position:relative;z-index:1}",
-			".nl-hero-portrait{position:absolute;left:50%;bottom:100%;margin-bottom:-16px;z-index:0;",
-			"transform:translateX(-50%);",
-			"width:184px;height:auto;max-height:280px;object-fit:contain;object-position:bottom;",
-			"opacity:.16;pointer-events:none;user-select:none;",
-			"filter:drop-shadow(0 4px 16px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 30%,transparent));}",
-			"@media (max-width:900px){.nl-hero-portrait{display:none}}",
-			".nl-hero-stamp{position:absolute;left:calc(50% + 72px);bottom:calc(100% + 148px);z-index:2;",
-			"width:88px;height:88px;object-fit:contain;transform:rotate(6deg);",
-			"pointer-events:auto;cursor:pointer;user-select:none;opacity:.92;",
-			"animation:nl-hero-stamp-pop .28s cubic-bezier(.34,1.56,.64,1) 1;",
-			"transition:transform .16s ease,opacity .16s ease;",
-			"filter:drop-shadow(0 3px 10px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 35%,transparent));}",
-			".nl-hero-stamp:hover{opacity:1;transform:rotate(3deg) scale(1.07)}",
-			".nl-hero-stamp:active{transform:rotate(6deg) scale(.96)}",
-			"@keyframes nl-hero-stamp-pop{0%{opacity:0;transform:rotate(6deg) scale(.75)}100%{opacity:.92;transform:rotate(6deg) scale(1)}}",
-			"@media (prefers-reduced-motion:reduce){.nl-hero-stamp{animation:none;transition:none}}",
-			"@media (max-width:900px){.nl-hero-stamp{display:none}}",
-			".dan-card-body{display:flex;flex-direction:column;gap:2px;min-width:0}",
-			".dan-card-name{font-size:13px;font-weight:600}",
-			".dan-card-en{font-size:11px;color:var(--dsw-alias-label-tertiary)}",
-			".dan-card-tag{font-size:11px;color:var(--dsw-alias-label-secondary);margin-top:2px}",
-			".dan-card-badge{position:absolute;top:8px;right:8px;font-size:10px;padding:1px 6px;",
+			"box-shadow:0 4px 12px color-mix(in srgb,var(--dan-card-accent,var(--dsw-alias-brand-primary)) 32%,transparent);",
+			"transition:transform 240ms cubic-bezier(.34,1.56,.64,1)}",
+			".dan-card:hover .dan-card-portrait{transform:scale(1.06)}",
+			".dan-card-body{display:flex;flex-direction:column;gap:2px;min-width:0;position:relative;z-index:2}",
+			".dan-card-name{font-size:14px;font-weight:700}",
+			".dan-card-en{font-family:var(--ds-font-family-code,monospace);font-size:10.5px;color:var(--dsw-alias-label-tertiary)}",
+			".dan-card-tag{font-size:11.5px;color:var(--dsw-alias-label-secondary);margin-top:2px;font-weight:500}",
+			".dan-card-badge{position:absolute;top:10px;right:10px;z-index:3;font-family:var(--ds-font-family-code,monospace);",
+			"font-size:9.5px;font-weight:700;padding:2px 8px;letter-spacing:.03em;",
 			"border-radius:9999px;background:var(--dan-card-accent,var(--dsw-alias-brand-primary));",
 			"color:var(--dsw-alias-label-primary-inverted)}",
+			".dan-card-watermark{position:absolute;right:4px;bottom:-10px;z-index:1;pointer-events:none;user-select:none;",
+			"font-family:var(--ds-font-family-code,monospace);font-size:44px;font-weight:800;line-height:1;",
+			"color:color-mix(in srgb,var(--dan-card-accent,var(--dsw-alias-brand-primary)) 14%,transparent)}",
 			".dan-note{min-height:16px;margin-top:10px;font-size:12px;color:var(--dsw-alias-label-secondary)}",
 			".dan-page-foot{margin-top:6px;font-size:11px;color:var(--dsw-alias-label-tertiary)}",
 			".dan-legal{margin-top:12px;font-size:11px;line-height:1.6;color:var(--dsw-alias-label-tertiary)}",
-			".nl-switcher{display:flex;align-items:center;justify-content:space-between;gap:6px;",
-			"padding:5px 8px;margin:0 0 4px;border-radius:10px;",
-			"border:1px solid var(--dsw-alias-border-l1);",
-			"background:var(--dsw-alias-bg-layer-1)}",
-			".nl-switcher-rail{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;",
-			"padding:3px;width:40px;margin:0 auto 4px;border-radius:10px}",
-			".nl-switcher-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;",
-			"padding:0;margin:0;border:2px solid transparent;border-radius:9999px;",
-			"background:transparent;cursor:pointer;opacity:.68;",
-			"transition:opacity .15s ease,transform .15s ease,border-color .15s ease,box-shadow .15s ease}",
-			".nl-switcher-btn:hover{opacity:1;transform:translateY(-1px)}",
-			".nl-switcher-btn.is-active{opacity:1;border-color:var(--nl-sw-accent,var(--dsw-alias-brand-primary));",
-			"box-shadow:0 0 0 2px color-mix(in srgb,var(--nl-sw-accent,var(--dsw-alias-brand-primary)) 24%,transparent);",
-			"transform:scale(1.06)}",
-			".nl-switcher-btn:disabled{cursor:progress;opacity:.5}",
-			".nl-switcher-av{width:28px;height:28px;border-radius:50%;object-fit:cover;display:block}",
-			".nl-switcher-rail .nl-switcher-btn{border-width:1.5px}",
-			".nl-switcher-rail .nl-switcher-av{width:14px;height:14px}",
+
+			/* --- 2. 侧栏品牌区：严格正圆 Avatar + Presence Dot (呼吸在线点) + @Handle Tag --- */
+			"button:has(> span > [data-slot=\"sidebar.brand.mark\"]),",
+			"span:has(> span > [data-slot=\"sidebar.brand.mark\"]){height:auto!important;min-height:28px;overflow:visible!important}",
+			"span:has(> [data-slot=\"sidebar.brand.mark\"]){height:auto!important;min-height:24px;overflow:visible!important}",
+			".nl-brand-avatar-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px}",
+			".nl-brand-avatar-wrap .nl-avatar{border-radius:50%!important;width:24px!important;height:24px!important;aspect-ratio:1/1;object-fit:cover;",
+			"border:1.5px solid var(--dan-accent,var(--dsw-alias-brand-primary))!important;",
+			"box-shadow:0 2px 8px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 34%,transparent)}",
+			".nl-presence-dot{position:absolute;right:-2px;bottom:-2px;width:8px;height:8px;border-radius:50%;",
+			"background:var(--dan-accent,var(--dsw-alias-brand-primary));",
+			"border:1.5px solid var(--dsw-specific-sidebar-fill,var(--dsw-alias-bg-layer-1));",
+			"animation:nl-pulse-dot 2.2s ease-in-out infinite}",
+			"@keyframes nl-pulse-dot{",
+			"0%,100%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 70%,transparent)}",
+			"50%{transform:scale(1.1);box-shadow:0 0 0 4px transparent}}",
+			".dan-name-wrap{display:inline-flex;align-items:center;gap:6px;min-width:0}",
+			".dan-name{font-weight:700;letter-spacing:.01em}",
+			".nl-handle-tag{font-family:var(--ds-font-family-code,monospace);font-size:10px;font-weight:700;",
+			"padding:1px 7px;border-radius:9999px;line-height:1.45;flex:none;",
+			"background:color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 20%,transparent);",
+			"border:1px solid color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 44%,transparent);",
+			"color:var(--dan-accent-text,var(--dsw-alias-link))}",
+
+			/* --- 2.5 右下角极简悬浮徽章（Floating Pill）+ 展开切换面板（方案 B） --- */
+			".nl-dock-root{position:fixed;right:20px;bottom:20px;z-index:40;display:inline-flex;flex-direction:column;align-items:flex-end;pointer-events:auto;-webkit-app-region:no-drag}",
+			".nl-dock-pill{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:9999px;",
+			"background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 84%,transparent);",
+			"border:1px solid color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 38%,var(--dsw-alias-border-l2));",
+			"backdrop-filter:blur(16px);",
+			"box-shadow:0 8px 24px -6px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 30%,rgba(0,0,0,.18)),",
+			"inset 0 1px 0 color-mix(in srgb,#ffffff 34%,transparent);",
+			"transition:transform 220ms cubic-bezier(.34,1.56,.64,1),border-color 180ms ease,box-shadow 220ms ease}",
+			"body[data-ds-dark-theme] .nl-dock-pill{background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 88%,transparent);",
+			"box-shadow:0 10px 28px -6px rgba(0,0,0,.62),0 0 0 1px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 22%,transparent)}",
+			".nl-dock-pill:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 68%,transparent);",
+			"box-shadow:0 12px 28px -6px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 40%,rgba(0,0,0,.22))}",
+			".nl-dock-avatar-btn,.nl-dock-theme-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;",
+			"width:30px;height:30px;padding:0;margin:0;border:none!important;border-radius:9999px!important;background:transparent;cursor:pointer;",
+			"transition:transform 200ms cubic-bezier(.34,1.56,.64,1),background-color 160ms ease,box-shadow 180ms ease}",
+			".nl-dock-avatar-btn:hover,.nl-dock-theme-btn:hover{transform:scale(1.08)}",
+			".nl-dock-avatar-btn:active,.nl-dock-theme-btn:active{transform:scale(.92)}",
+			".nl-dock-avatar-btn.is-open{box-shadow:0 0 0 2px var(--dan-accent,var(--dsw-alias-brand-primary))}",
+			".nl-dock-avatar-img{width:28px;height:28px;border-radius:50%;object-fit:cover;display:block;",
+			"border:1.5px solid var(--dan-accent,var(--dsw-alias-brand-primary))}",
+			".nl-dock-sep{width:1px;height:14px;flex:none;background:color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 28%,var(--dsw-alias-border-l2))}",
+			".nl-dock-theme-btn{font-size:14px;line-height:1;color:var(--dsw-alias-label-primary)}",
+			".nl-dock-theme-btn:hover{background:color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 16%,transparent)}",
+			".nl-dock-popover{position:absolute;right:0;bottom:calc(100% + 10px);width:284px;padding:12px;border-radius:20px;",
+			"background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 92%,transparent);",
+			"border:1.5px solid color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 38%,var(--dsw-alias-border-l2));",
+			"backdrop-filter:blur(20px);",
+			"box-shadow:0 18px 42px -10px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 32%,rgba(0,0,0,.22)),",
+			"inset 0 1px 0 color-mix(in srgb,#ffffff 36%,transparent);",
+			"transform-origin:bottom right;animation:nl-dock-pop 220ms cubic-bezier(.34,1.56,.64,1) 1}",
+			"body[data-ds-dark-theme] .nl-dock-popover{background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 94%,transparent);",
+			"box-shadow:0 20px 46px -10px rgba(0,0,0,.72),0 0 24px -8px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 34%,transparent)}",
+			"@keyframes nl-dock-pop{0%{opacity:0;transform:scale(.9) translateY(8px)}100%{opacity:1;transform:scale(1) translateY(0)}}",
+			".nl-dock-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:0 2px}",
+			".nl-dock-title{display:inline-flex;align-items:center;gap:6px;font-family:var(--ds-font-family-code,monospace);",
+			"font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--dan-accent-text,var(--dsw-alias-link))}",
+			".nl-dock-dot{width:6px;height:6px;border-radius:50%;background:var(--dan-accent,var(--dsw-alias-brand-primary));",
+			"box-shadow:0 0 8px var(--dan-accent,var(--dsw-alias-brand-primary))}",
+			".nl-dock-char-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:9px}",
+			".nl-dock-char-btn{display:flex;align-items:center;gap:7px;min-width:0;padding:6px 9px;border-radius:9999px!important;cursor:pointer;",
+			"font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;text-align:left;",
+			"background:color-mix(in srgb,var(--dsw-alias-bg-layer-2) 76%,transparent);",
+			"border:1px solid color-mix(in srgb,var(--nl-btn-accent,var(--dan-accent,var(--dsw-alias-brand-primary))) 24%,var(--dsw-alias-border-l1))!important;",
+			"color:var(--dsw-alias-label-primary);",
+			"transition:transform 200ms cubic-bezier(.34,1.56,.64,1),background-color 160ms ease,border-color 160ms ease,color 160ms ease,box-shadow 180ms ease}",
+			".nl-dock-char-btn:hover{transform:translateY(-1px);border-color:var(--nl-btn-accent,var(--dan-accent,var(--dsw-alias-brand-primary)))!important}",
+			".nl-dock-char-btn:active{transform:scale(.96)}",
+			".nl-dock-char-btn.is-active{background:var(--dan-accent-text,var(--dsw-alias-button-primary-fill));",
+			"border-color:transparent!important;color:#fff;",
+			"box-shadow:0 4px 12px -2px color-mix(in srgb,var(--nl-btn-accent,var(--dan-accent,var(--dsw-alias-brand-primary))) 52%,transparent)}",
+			"body[data-ds-dark-theme] .nl-dock-char-btn.is-active{background:var(--nl-btn-accent,var(--dan-accent,var(--dsw-alias-brand-primary)));color:#131114}",
+			".nl-dock-char-btn:disabled{opacity:.55;cursor:progress}",
+			".nl-dock-char-av{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none;display:block;",
+			"border:1.5px solid color-mix(in srgb,var(--nl-btn-accent,var(--dan-accent,var(--dsw-alias-brand-primary))) 65%,transparent)}",
+			".nl-dock-char-btn.is-active .nl-dock-char-av{border-color:rgba(255,255,255,.85)}",
+			"body[data-ds-dark-theme] .nl-dock-char-btn.is-active .nl-dock-char-av{border-color:rgba(19,17,20,.6)}",
+			".nl-dock-char-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+			".nl-dock-theme-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px;border-radius:9999px;",
+			"background:color-mix(in srgb,var(--dsw-alias-bg-layer-2) 84%,transparent);",
+			"border:1px solid color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 26%,var(--dsw-alias-border-l1))}",
+			".nl-dock-theme-seg-btn{border:none!important;background:transparent;color:var(--dsw-alias-label-secondary);",
+			"font-family:inherit;font-size:11.5px;font-weight:600;line-height:1.2;padding:6px 8px;border-radius:9999px!important;cursor:pointer;white-space:nowrap;",
+			"transition:transform 180ms cubic-bezier(.34,1.56,.64,1),background-color 180ms ease,color 180ms ease,box-shadow 180ms ease}",
+			".nl-dock-theme-seg-btn:hover{color:var(--dsw-alias-label-primary)}",
+			".nl-dock-theme-seg-btn:active{transform:scale(.96)}",
+			".nl-dock-theme-seg-btn.is-active{background:var(--dan-accent-text,var(--dsw-alias-button-primary-fill));",
+			"color:#fff;box-shadow:0 2px 8px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 44%,transparent)}",
+			"body[data-ds-dark-theme] .nl-dock-theme-seg-btn.is-active{background:var(--dan-accent,var(--dsw-alias-brand-primary));color:#131114}",
+			"@media (max-width:640px){.nl-dock-root{right:12px;bottom:12px}.nl-dock-popover{width:264px}}",
+
+			/* --- 3. 首屏 Hero Section 舞台化：居中叠放 + 菱形背光光轮 + 0.38 呼吸立绘 + Pop In/Wiggle 表情包 --- */
+			"div:has(> span > [data-slot=\"conversation.hero.brand.mark\"]){",
+			"position:relative;display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important}",
+			"span:has(> [data-slot=\"conversation.hero.brand.mark\"]),",
+			"span:has(> [data-slot=\"conversation.hero.brand.mark\"]) + span{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center}",
+			"span:has(> [data-slot=\"conversation.hero.brand.mark\"]) + span > span:last-child:not(:first-child){display:none!important}",
+			".nl-hero-channel-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 13px;border-radius:9999px;",
+			"background:color-mix(in srgb,var(--dsw-specific-input-major,var(--dsw-alias-bg-base)) 80%,transparent);",
+			"border:1px solid color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 42%,transparent);",
+			"box-shadow:0 4px 14px -4px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 26%,transparent);",
+			"backdrop-filter:blur(12px);font-family:var(--ds-font-family-code,monospace);font-size:11px;font-weight:700;",
+			"color:var(--dan-accent-text,var(--dsw-alias-link));letter-spacing:.05em;white-space:nowrap}",
+			".nl-hero-channel-dot{width:7px;height:7px;border-radius:50%;flex:none;",
+			"background:var(--dan-accent,var(--dsw-alias-brand-primary));",
+			"box-shadow:0 0 8px var(--dan-accent,var(--dsw-alias-brand-primary))}",
+			".nl-hero-stage-halo{position:absolute;left:50%;bottom:100%;margin-bottom:-24px;z-index:0;",
+			"transform:translateX(-50%);width:260px;height:260px;border-radius:50%;pointer-events:none;",
+			"background:radial-gradient(circle,color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 32%,transparent) 0%,",
+			"color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 8%,transparent) 56%,transparent 75%)}",
+			".nl-hero-stage-diamond{position:absolute;left:50%;bottom:100%;margin-bottom:20px;z-index:0;",
+			"transform:translateX(-50%) rotate(45deg);width:162px;height:162px;border-radius:16px;pointer-events:none;",
+			"border:1px solid color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 30%,transparent);",
+			"box-shadow:inset 0 0 22px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 10%,transparent)}",
+			".nl-hero-stage-diamond::after{content:'';position:absolute;inset:12px;border-radius:10px;",
+			"border:1px dashed color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 24%,transparent)}",
+			".nl-hero-portrait{position:absolute;left:50%;bottom:100%;margin-bottom:-18px;z-index:1;",
+			"transform:translateX(-50%);width:206px;height:auto;max-height:292px;object-fit:contain;object-position:bottom;",
+			"opacity:.38;pointer-events:none;user-select:none;",
+			"animation:nl-hero-float 6s ease-in-out infinite;",
+			"filter:drop-shadow(0 10px 24px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 30%,transparent))}",
+			"body[data-ds-dark-theme] .nl-hero-portrait{opacity:.36}",
+			"@keyframes nl-hero-float{0%,100%{transform:translate(-50%,0px)}50%{transform:translate(-50%,-6px)}}",
+			".nl-hero-stamp{position:absolute;left:calc(50% + 66px);bottom:calc(100% + 162px);z-index:3;",
+			"width:88px;height:88px;object-fit:contain;transform:rotate(4deg);",
+			"pointer-events:auto;cursor:pointer;user-select:none;opacity:.96;",
+			"animation:nl-hero-stamp-pop 420ms cubic-bezier(.34,1.56,.64,1) 1;",
+			"transition:transform 200ms cubic-bezier(.34,1.56,.64,1),opacity 160ms ease;",
+			"filter:drop-shadow(0 6px 14px color-mix(in srgb,var(--dan-accent,var(--dsw-alias-brand-primary)) 38%,transparent))}",
+			".nl-hero-stamp:hover{opacity:1;animation:nl-hero-stamp-wiggle 520ms cubic-bezier(.34,1.56,.64,1) 1}",
+			".nl-hero-stamp:active{transform:rotate(4deg) scale(.92)}",
+			"@keyframes nl-hero-stamp-pop{0%{opacity:0;transform:scale(.52) rotate(-10deg)}70%{opacity:1;transform:scale(1.08) rotate(3deg)}100%{opacity:.96;transform:scale(1) rotate(4deg)}}",
+			"@keyframes nl-hero-stamp-wiggle{0%,100%{transform:rotate(4deg) scale(1.06)}25%{transform:rotate(-6deg) scale(1.1)}75%{transform:rotate(10deg) scale(1.1)}}",
+			"@media (max-width:900px){.nl-hero-portrait,.nl-hero-stamp,.nl-hero-stage-halo,.nl-hero-stage-diamond{display:none}}",
+
+			/* --- 4. 无障碍降级 --- */
+			"@media (prefers-reduced-motion:reduce){",
+			".nl-presence-dot,.nl-hero-portrait,.nl-hero-stamp,.nl-dock-popover{animation:none!important}",
+			".nl-hero-stamp,.dan-card,.dan-card-portrait,.nl-dock-pill,.nl-dock-avatar-btn,.nl-dock-theme-btn,.nl-dock-char-btn{transition:opacity 150ms ease!important;transform:none!important}}",
 		].join("");
 
 		/* 行内运行指示器那几行文案是写死的，槽位里没有它们的位置。
@@ -762,8 +883,10 @@ window.__ModuleLoader__.load({
 		}
 
 		function CharacterAvatar(props) {
-			var size = (props && props.size) || 24;
+			var size = (props && props.size) || 26;
 			var withAccent = !!(props && props.withAccent);
+			var showPresence = !!(props && props.showPresence);
+			var squircle = !!(props && props.squircle);
 			var state = useBrandState();
 			var chars = useCharacters();
 			var failedState = React.useState(null);
@@ -782,8 +905,8 @@ window.__ModuleLoader__.load({
 				});
 			}
 
-			return h("img", {
-				className: "nl-avatar",
+			var img = h("img", {
+				className: "nl-avatar" + (squircle ? " nl-brand-avatar-squircle" : ""),
 				src: src,
 				alt: (character && character.name) || "avatar",
 				width: size,
@@ -791,7 +914,7 @@ window.__ModuleLoader__.load({
 				style: {
 					width: size + "px",
 					height: size + "px",
-					borderRadius: "50%",
+					borderRadius: squircle ? "9px" : "50%",
 					objectFit: "cover",
 					display: "block",
 					border: withAccent
@@ -800,14 +923,24 @@ window.__ModuleLoader__.load({
 				},
 				onError: function () { setFailedSrc(src); },
 			});
+
+			if (!showPresence) return img;
+			return h("span", { className: "nl-brand-avatar-wrap" },
+				img,
+				h("span", { className: "nl-presence-dot", "aria-hidden": "true" }),
+			);
 		}
 
 		function CharacterName() {
 			var state = useBrandState();
 			var chars = useCharacters();
 			var character = state ? characterById(chars, state.character) : null;
-			return h("span", { className: "dan-name" },
-				(character && character.wordmark) || (character && character.name) || "25時");
+			var title = (character && character.wordmark) || (character && character.name) || "25時";
+			var handle = character && character.handle;
+			return h("span", { className: "dan-name-wrap" },
+				h("span", { className: "dan-name" }, title),
+				handle ? h("span", { className: "nl-handle-tag" }, "@" + handle) : null,
+			);
 		}
 
 		/* 首屏表情包：每 STAMP_ROTATE_MS 自动换下一张；点一下立刻换。
@@ -857,7 +990,22 @@ window.__ModuleLoader__.load({
 				return function () { clearInterval(timer); };
 			}, [charId, n]);
 
-			var children = [h(CharacterAvatar, { key: "nl-avatar", size: 32, withAccent: true })];
+			var channelMeta = {
+				kanade: "25:00 ▸ NIGHTCORD // K · CARNATION",
+				mafuyu: "25:00 ▸ NIGHTCORD // YUKI · MARIONETTE",
+				ena:    "25:00 ▸ NIGHTCORD // ENANAN · CANVAS",
+				mizuki: "25:00 ▸ NIGHTCORD // AMIA · RIBBON",
+			};
+			var channelText = (charId && channelMeta[charId]) || "25:00 ▸ NIGHTCORD";
+
+			var children = [
+				h("span", { key: "nl-stage-halo", className: "nl-hero-stage-halo", "aria-hidden": "true" }),
+				h("span", { key: "nl-stage-diamond", className: "nl-hero-stage-diamond", "aria-hidden": "true" }),
+				h("span", { key: "nl-channel-pill", className: "nl-hero-channel-pill" },
+					h("span", { className: "nl-hero-channel-dot", "aria-hidden": "true" }),
+					channelText,
+				),
+			];
 
 			var portraitSet = character && PORTRAITS[character.id];
 			var portrait = portraitSet && (dark ? portraitSet.dark : portraitSet.light);
@@ -887,88 +1035,13 @@ window.__ModuleLoader__.load({
 					},
 				}));
 			}
-			return h("div", { className: "nl-hero-wrap", style: { display: "inline-flex", alignItems: "center" } }, children);
-		}
-
-		/* ------------------------------------------------------------------
-		 * 侧栏底部四人头像排：点谁切谁（展开态 4 连横排，收起态 2x2 紧凑格）。
-		 * ------------------------------------------------------------------ */
-		function SidebarSwitcher(props) {
-			var wide = !!(props && props.wide);
-			var state = useBrandState();
-			var chars = useCharacters();
-			var busyState = React.useState("");
-			var busy = busyState[0], setBusy = busyState[1];
-			var failedState = React.useState({});
-			var failed = failedState[0], setFailed = failedState[1];
-
-			if (!chars || !chars.length) return null;
-			var current = state && state.character;
-			var avSize = wide ? 28 : 14;
-
-			function onPick(character) {
-				if (busy || character.id === current) return;
-				setBusy(character.id);
-				switchCharacterState(character).then(function () {
-					setBusy("");
-				});
-			}
-
-			return h("div", {
-				className: wide ? "nl-switcher" : "nl-switcher nl-switcher-rail",
-				role: "group",
-				"aria-label": "25时角色切换",
-			},
-				chars.map(function (character) {
-					var active = current === character.id;
-					var rel = AVATARS[character.id];
-					var showImg = rel && !failed[character.id];
-					var tip = character.name + (character.handle ? " (" + character.handle + ")" : "") +
-						(active ? " · 当前" : " · 点击切换");
-					return h("button", {
-						key: character.id,
-						type: "button",
-						className: "nl-switcher-btn" + (active ? " is-active" : ""),
-						disabled: !!busy,
-						title: tip,
-						"aria-label": tip,
-						"aria-pressed": active ? "true" : "false",
-						style: { "--nl-sw-accent": character.accent },
-						onClick: function () { onPick(character); },
-					},
-						showImg
-							? h("img", {
-								className: "nl-switcher-av",
-								src: avatarUrl(rel),
-								alt: character.name,
-								width: avSize,
-								height: avSize,
-								onError: function () {
-									setFailed(function (prev) {
-										var next = Object.assign({}, prev);
-										next[character.id] = true;
-										return next;
-									});
-								},
-							})
-							: h("span", {
-								className: "nl-switcher-av",
-								style: {
-									display: "inline-flex",
-									alignItems: "center",
-									justifyContent: "center",
-									background: "var(--dsw-alias-bg-layer-2)",
-									color: character.accent,
-								},
-							}, h(Mark, { size: wide ? 16 : 10, mark: character.mark, label: character.name })),
-					);
-				}),
-			);
+			return h("div", { className: "nl-hero-wrap", style: { display: "inline-flex", alignItems: "center", justifyContent: "center" } }, children);
 		}
 
 		function apply(ctx) {
 			/* 当前角色在内存里，供 DOM 改写器同步读取（它们的回调不是 React 渲染）。 */
 			var current = { character: null, skin: null };
+			var themeBridge = { current: null, listeners: new Set() };
 
 			function syncRoot() {
 				var state = stateCache.value;
@@ -977,6 +1050,190 @@ window.__ModuleLoader__.load({
 				current.character = character;
 				current.skin = state.skin || null;
 				paintRoot(character, current.skin);
+			}
+
+			/* 可选接入官方 ui-theme 服务，用于右上角实时切换亮/暗面 */
+			ctx.inject(["theme"], function (scope) {
+				themeBridge.current = scope.theme;
+				themeBridge.listeners.forEach(function (fn) {
+					try { fn(scope.theme); } catch (e) {}
+				});
+				return function () {
+					if (themeBridge.current === scope.theme) themeBridge.current = null;
+					themeBridge.listeners.forEach(function (fn) {
+						try { fn(null); } catch (e) {}
+					});
+				};
+			});
+
+			function NightcordFloatingDock() {
+				var state = useBrandState();
+				var chars = useCharacters();
+				var dark = useDarkTheme();
+				var openState = React.useState(false);
+				var open = openState[0], setOpen = openState[1];
+				var busyState = React.useState("");
+				var busy = busyState[0], setBusy = busyState[1];
+				var failedState = React.useState({});
+				var failed = failedState[0], setFailed = failedState[1];
+				var svcState = React.useState(themeBridge.current);
+				var themeSvc = svcState[0], setThemeSvc = svcState[1];
+				var rootRef = React.useRef(null);
+
+				React.useEffect(function () {
+					themeBridge.listeners.add(setThemeSvc);
+					setThemeSvc(themeBridge.current);
+					return function () { themeBridge.listeners.delete(setThemeSvc); };
+				}, []);
+
+				React.useEffect(function () {
+					if (!open || typeof document === "undefined") return undefined;
+					function onPointerDown(e) {
+						if (rootRef.current && e && e.target && !rootRef.current.contains(e.target)) {
+							setOpen(false);
+						}
+					}
+					function onKeyDown(e) {
+						if (e && e.key === "Escape") setOpen(false);
+					}
+					document.addEventListener("mousedown", onPointerDown, true);
+					document.addEventListener("keydown", onKeyDown, true);
+					return function () {
+						document.removeEventListener("mousedown", onPointerDown, true);
+						document.removeEventListener("keydown", onKeyDown, true);
+					};
+				}, [open]);
+
+				if (!chars || !chars.length) return null;
+				var curChar = state ? characterById(chars, state.character) : chars[0];
+				var curId = curChar ? curChar.id : null;
+				var topLabels = {
+					kanade: "奏 K",
+					mafuyu: "真冬 Yuki",
+					ena: "绘名 Ena",
+					mizuki: "瑞希 Amia",
+				};
+
+				function pickChar(character) {
+					if (busy || character.id === curId) return;
+					setBusy(character.id);
+					switchCharacterState(character).then(function () { setBusy(""); });
+				}
+
+				function pickTheme(mode) {
+					if (themeSvc && typeof themeSvc.setTheme === "function") {
+						themeSvc.setTheme(mode);
+						return;
+					}
+					if (typeof document !== "undefined" && document.body) {
+						if (mode === "dark") document.body.setAttribute("data-ds-dark-theme", "");
+						else document.body.removeAttribute("data-ds-dark-theme");
+					}
+				}
+
+				function renderMiniAvatar(character, cls, size) {
+					var rel = character && AVATARS[character.id];
+					if (rel && !failed[character.id]) {
+						return h("img", {
+							className: cls,
+							src: avatarUrl(rel),
+							alt: character.name,
+							width: size,
+							height: size,
+							onError: function () {
+								setFailed(function (prev) {
+									var next = Object.assign({}, prev);
+									next[character.id] = true;
+									return next;
+								});
+							},
+						});
+					}
+					return h(Mark, {
+						size: Math.max(14, size - 6),
+						mark: character && character.mark,
+						label: (character && character.name) || "25时",
+						color: character && character.accent,
+					});
+				}
+
+				var themeTip = dark
+					? "当前：夜面 (打歌服) · 点击切换苍白面 (常服)"
+					: "当前：苍白面 (常服) · 点击切换夜面 (打歌服)";
+
+				return h("div", {
+					ref: rootRef,
+					className: "nl-dock-root",
+					role: "region",
+					"aria-label": "25时角色与昼夜悬浮切换器",
+				},
+					open ? h("div", {
+						className: "nl-dock-popover",
+						role: "group",
+						"aria-label": "切换 25时角色与明暗主题",
+					},
+						h("div", { className: "nl-dock-head" },
+							h("span", { className: "nl-dock-title" },
+								h("span", { className: "nl-dock-dot", "aria-hidden": "true" }),
+								"25:00 // NIGHTCORD",
+							),
+							curChar && curChar.handle
+								? h("span", { className: "nl-handle-tag" }, "@" + curChar.handle)
+								: null,
+						),
+						h("div", { className: "nl-dock-char-grid", role: "group", "aria-label": "切换角色" },
+							chars.map(function (c) {
+								var active = curId === c.id;
+								var label = topLabels[c.id] || (c.name + (c.handle ? " " + c.handle : ""));
+								return h("button", {
+									key: c.id,
+									type: "button",
+									className: "nl-dock-char-btn" + (active ? " is-active" : ""),
+									disabled: !!busy,
+									"aria-pressed": active ? "true" : "false",
+									style: { "--nl-btn-accent": c.accent },
+									onClick: function () { pickChar(c); },
+								},
+									renderMiniAvatar(c, "nl-dock-char-av", 22),
+									h("span", { className: "nl-dock-char-name" }, label),
+								);
+							}),
+						),
+						h("div", { className: "nl-dock-theme-seg", role: "group", "aria-label": "切换亮暗主题" },
+							h("button", {
+								type: "button",
+								className: "nl-dock-theme-seg-btn" + (!dark ? " is-active" : ""),
+								"aria-pressed": !dark ? "true" : "false",
+								onClick: function () { pickTheme("light"); },
+							}, "☀ 苍白面 (常服)"),
+							h("button", {
+								type: "button",
+								className: "nl-dock-theme-seg-btn" + (dark ? " is-active" : ""),
+								"aria-pressed": dark ? "true" : "false",
+								onClick: function () { pickTheme("dark"); },
+							}, "🌙 夜面 (打歌服)"),
+						),
+					) : null,
+					h("div", { className: "nl-dock-pill" },
+						h("button", {
+							type: "button",
+							className: "nl-dock-avatar-btn" + (open ? " is-open" : ""),
+							title: ((curChar && curChar.name) || "25时") + " · 点击展开角色与主题切换",
+							"aria-label": "展开 25时角色与主题切换面板",
+							"aria-expanded": open ? "true" : "false",
+							"aria-haspopup": "true",
+							onClick: function () { setOpen(function (v) { return !v; }); },
+						}, renderMiniAvatar(curChar, "nl-dock-avatar-img", 28)),
+						h("span", { className: "nl-dock-sep", "aria-hidden": "true" }),
+						h("button", {
+							type: "button",
+							className: "nl-dock-theme-btn",
+							title: themeTip,
+							"aria-label": themeTip,
+							onClick: function () { pickTheme(dark ? "light" : "dark"); },
+						}, dark ? "🌙" : "☀"),
+					),
+				);
 			}
 
 			ctx.effect(function () {
@@ -1017,7 +1274,13 @@ window.__ModuleLoader__.load({
 				return slots.register(
 					{ name: "sidebar.brand.mark", priority: SHADOW },
 					function (props) {
-						return h(CharacterAvatar, { size: (props && props.size) || 24, withAccent: false });
+						var sz = (props && props.size) || 24;
+						return h(CharacterAvatar, {
+							size: sz,
+							withAccent: true,
+							squircle: false,
+							showPresence: sz >= 22,
+						});
 					},
 				);
 			});
@@ -1043,11 +1306,12 @@ window.__ModuleLoader__.load({
 				);
 			});
 
-			slots.inject("sidebar.footer.action", function () {
+			/* 右下角极简悬浮徽章（当前角色小头像 + 昼夜一键切换），点击头像向上弹开完整面板 */
+			slots.inject("shell.overlay", function () {
 				try {
 					return slots.register(
-						{ name: "sidebar.footer.action", id: "nightcode-switcher", order: 12 },
-						function (props) { return h(SidebarSwitcher, { wide: !!(props && props.wide) }); },
+						{ name: "shell.overlay", id: "nightcode-quick-dock", order: -20 },
+						function () { return h(NightcordFloatingDock, null); },
 					);
 				} catch (e) {
 					return function () {};
