@@ -256,6 +256,56 @@ def token_table(p, dark):
     t["--dsw-specific-login-input"] = elevated
     t["--dsw-specific-tip"] = cream
 
+    # -- DSH 0.2.2-rc.5 新增语义与表面 token（卡片 / 统计图表 / 悬浮卡 / JSON 树 / 插图）--
+    t["--dsw-alias-border-selected"] = cm(A, .72)
+    t["--dsw-alias-card-fill"] = elevated if dark else soft
+    t["--dsw-alias-card-fill-hover"] = (
+        f"color-mix(in srgb, {A} 14%, {elevated})"
+        if dark else
+        f"color-mix(in srgb, {A} 10%, {soft})"
+    )
+    t["--dsw-alias-card-tile-fill"] = (
+        "color-mix(in srgb, #ffffff 6%, transparent)"
+        if dark else
+        "color-mix(in srgb, #ffffff 56%, transparent)"
+    )
+    t["--dsw-alias-chart-messages"] = A
+    t["--dsw-alias-chart-system"] = "var(--nl-muted-soft)"
+    t["--dsw-alias-chart-tools"] = (
+        f"color-mix(in srgb, {A} 72%, #c9b8f8)" if dark else AT
+    )
+    t["--dsw-alias-hovercard-bg"] = (
+        f"color-mix(in srgb, {A} 14%, #2b2333)"
+        if dark else
+        f"color-mix(in srgb, {A} 12%, #211b27)"
+    )
+    t["--dsw-alias-hovercard-label-primary"] = "#f4eff7"
+    t["--dsw-alias-hovercard-label-secondary"] = "#d0c7d9"
+    t["--dsw-alias-hovercard-label-tertiary"] = "#a89db3"
+    t["--dsw-alias-hovercard-state-done"] = A
+    t["--dsw-alias-hovercard-state-error"] = "var(--nl-error)"
+    t["--dsw-alias-illustration-background"] = "var(--nl-soft)"
+    t["--dsw-alias-illustration-surface"] = "var(--nl-cream)"
+    t["--dsw-alias-illustration-backing"] = "var(--nl-hairline)"
+    t["--dsw-alias-illustration-detail"] = "var(--nl-muted-soft)" if dark else "var(--nl-hairline)"
+    t["--dsw-alias-illustration-inset"] = "var(--nl-hairline)" if dark else "var(--nl-cream)"
+    t["--dsw-alias-illustration-shadow"] = "var(--nl-hairline)" if dark else "var(--nl-cream)"
+    t["--dsw-alias-json-tree-hover"] = cm(A, .12 if dark else .08)
+    t["--dsw-alias-json-tree-icon"] = "var(--nl-muted)"
+    t["--dsw-alias-json-tree-keyword"] = A if dark else AT
+    t["--dsw-alias-json-tree-number"] = "var(--nl-success)"
+    t["--dsw-alias-json-tree-property"] = A if dark else AT
+    t["--dsw-alias-json-tree-punctuation"] = "var(--nl-muted)"
+    t["--dsw-alias-json-tree-string"] = "var(--nl-warning)"
+    t["--dsw-alias-label-on-color"] = "#ffffff"
+    t["--dsw-alias-state-done-primary"] = A if dark else AT
+    t["--dsw-alias-toast-action"] = A
+    t["--dsw-alias-tooltip-label"] = "#f4eff7"
+    t["--dsw-alias-trajectory-accent"] = A if dark else AT
+    t["--dsw-specific-file-upload-track"] = cm(A, .20 if dark else .16)
+    t["--dsw-specific-guide-hero"] = cream
+    t["--dsw-specific-sidebar-right-flash"] = A
+
     # -- 渐变 / 遮罩 --------------------------------------------------------
     t["--dsw-linear-gradient-think"] = (
         f"linear-gradient(90deg,{cm(A,0)}, {cm(A,.48)}, {cm(A,0)})"
@@ -711,29 +761,45 @@ body[data-ds-dark-theme]:not([data-dsh-backdrop-active]):not([data-dsh-wallpaper
   );
 }}
 
-/* 顶部对话导航栏 Top App Bar：毛玻璃底条 + Segmented Control 分段切换标签 */
+/* 顶部对话导航栏 Top App Bar：毛玻璃底条 + Segmented Control 分段切换标签
+ * 兼容 DSH 0.2.2-rc.5：清零 .tab 的负外边距 (-10px) 与 min-height: 35px，并配 corner-shape: round */
 header:has([data-conversation-header-leading]) {{
   background: color-mix(in srgb, var(--nl-accent) 4%, color-mix(in srgb, var(--nl-canvas) 82%, transparent));
   border-bottom: 1px solid color-mix(in srgb, var(--nl-accent) 20%, var(--dsw-alias-border-l1));
   backdrop-filter: blur(12px);
 }}
 
+header:has([data-conversation-header-leading]) div:has(> [data-conversation-tabs]) {{
+  align-items: center;
+  padding-bottom: 8px;
+}}
+
 header:has([data-conversation-header-leading]) [role="tablist"] {{
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   padding: 3px;
+  min-height: 0;
   border-radius: 9999px;
+  corner-shape: round;
   background: color-mix(in srgb, var(--nl-accent) 9%, var(--dsw-alias-bg-layer-1));
   border: 1px solid color-mix(in srgb, var(--nl-accent) 24%, var(--dsw-alias-border-l1));
 }}
 
 header:has([data-conversation-header-leading]) [role="tab"] {{
+  margin: 0 !important;
+  min-height: 0 !important;
+  padding: 4px 12px !important;
   border-radius: 9999px;
-  padding: 3px 12px;
+  corner-shape: round;
   font-size: 12px;
+  line-height: 18px;
   font-weight: 500;
   border-bottom: none !important;
+}}
+
+header:has([data-conversation-header-leading]) [data-conversation-tabs] + * button {{
+  margin-top: 0;
 }}
 
 header:has([data-conversation-header-leading]) [role="tab"]::before,
@@ -751,12 +817,14 @@ header:has([data-conversation-header-leading]) [role="tab"][aria-selected="true"
 /* ---------------------------------------------------------------------------
  * 3.1 侧栏重塑：M3 Expressive 胶囊「+ 新会话」主按钮 + 导航微移 + 选中态发光轨
  * ------------------------------------------------------------------------- */
-/* 「+ 新会话」胶囊化主行动按钮（紧跟在品牌头区 [data-window-drag] 后的按钮） */
+/* 「+ 新会话」胶囊化主行动按钮（兼容 DSH 0.2.1 与 0.2.2-rc.5 的 sidebar.session.action 槽位） */
 div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button,
-[data-dsh-surface="sidebar"] [data-window-drag] + button {{
+[data-dsh-surface="sidebar"] [data-window-drag] + button,
+[data-slot="sidebar.session.action"] > button:first-child {{
   position: relative;
   overflow: hidden;
   border-radius: 9999px;
+  corner-shape: round;
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--nl-accent) 24%, var(--dsw-alias-bg-layer-1)) 0%,
@@ -773,7 +841,8 @@ div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-dr
 }}
 
 div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button::after,
-[data-dsh-surface="sidebar"] [data-window-drag] + button::after {{
+[data-dsh-surface="sidebar"] [data-window-drag] + button::after,
+[data-slot="sidebar.session.action"] > button:first-child::after {{
   content: '';
   position: absolute;
   inset: 0;
@@ -785,13 +854,15 @@ div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-dr
 }}
 
 div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button:hover::after,
-[data-dsh-surface="sidebar"] [data-window-drag] + button:hover::after {{
+[data-dsh-surface="sidebar"] [data-window-drag] + button:hover::after,
+[data-slot="sidebar.session.action"] > button:first-child:hover::after {{
   opacity: 1;
   animation: nl-shimmer-sweep 1.8s ease-in-out infinite;
 }}
 
 div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button:hover,
-[data-dsh-surface="sidebar"] [data-window-drag] + button:hover {{
+[data-dsh-surface="sidebar"] [data-window-drag] + button:hover,
+[data-slot="sidebar.session.action"] > button:first-child:hover {{
   transform: translateY(-1.5px);
   border-color: color-mix(in srgb, var(--nl-accent) 78%, transparent);
   box-shadow:
@@ -800,12 +871,20 @@ div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-dr
 }}
 
 div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button:active,
-[data-dsh-surface="sidebar"] [data-window-drag] + button:active {{
+[data-dsh-surface="sidebar"] [data-window-drag] + button:active,
+[data-slot="sidebar.session.action"] > button:first-child:active {{
   transform: scale(0.96);
 }}
 
+/* 侧栏收起窄轨态下还原 36px 图标按钮轻盈感，不画重胶囊外框 */
+[data-sidebar-collapsed] [data-slot="sidebar.session.action"] > button:first-child {{
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}}
+
 /* 侧栏导航与工作区 Tree View 条目：悬停顺滑右移 4px，选中态胶囊渐变 + 左侧发光竖轨 */
-div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > nav button,
+div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) nav button,
 [data-dsh-part="sidebar-entry"],
 [role="treeitem"] {{
   border-radius: 11px;
@@ -813,7 +892,7 @@ div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > nav button,
               color 180ms ease, box-shadow 200ms ease;
 }}
 
-div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > nav button:hover,
+div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) nav button:hover,
 [data-dsh-part="sidebar-entry"]:hover,
 [role="treeitem"]:hover {{
   transform: translateX(4px);
@@ -887,6 +966,7 @@ body[data-ds-dark-theme] [data-composer-card] {{
 [data-composer-chip],
 [data-composer-dock] button[aria-haspopup] {{
   border-radius: 9999px;
+  corner-shape: round;
   border: 1px solid color-mix(in srgb, var(--nl-accent) 24%, var(--dsw-alias-border-l1));
   background: color-mix(in srgb, var(--dsw-specific-input-major) 78%, transparent);
   backdrop-filter: blur(10px);
@@ -1019,6 +1099,7 @@ div:has(> div > [data-code-block-banner]):hover {{
 [data-composer-card] button[aria-label*="停止"],
 [data-composer-card] button[aria-label*="Stop"] {{
   border-radius: 9999px !important;
+  corner-shape: round;
   box-shadow: 0 4px 14px -2px color-mix(in srgb, var(--nl-accent) 48%, transparent);
 }}
 
@@ -1077,6 +1158,7 @@ a {{
 [data-dsh-part="lever-track"],
 [data-dsh-part="lever-arm"] {{
   border-radius: 9999px;
+  corner-shape: round;
 }}
 
 [data-dsh-plugin="remote-web-ui"],
@@ -1148,8 +1230,9 @@ body[data-nl-character="mizuki"] {{ --nl-stamp-work: url(assets/stamps/mizuki/st
  * ------------------------------------------------------------------------- */
 {stamp_vars}
 
-/* 思考指示胶囊容器：毛玻璃圆角胶囊包裹 40px 清晰表情包 + 思考文字，去掉多馀内嵌分割线 */
-[data-chat-running] {{
+/* 思考指示胶囊容器：毛玻璃圆角胶囊包裹 40px 清晰表情包 + 思考文字，去掉多馀内嵌分割线
+ * 兼容 DSH 0.2.2-rc.5：跳过 data-holding 空占位态，并配 corner-shape: round */
+[data-chat-running]:not([data-holding]) {{
   display: inline-flex !important;
   flex-direction: row !important;
   align-items: center !important;
@@ -1158,6 +1241,7 @@ body[data-nl-character="mizuki"] {{ --nl-stamp-work: url(assets/stamps/mizuki/st
   min-height: 46px;
   padding: 4px 16px 4px 6px;
   border-radius: 9999px;
+  corner-shape: round;
   background: color-mix(in srgb, var(--dsw-specific-input-major) 86%, transparent);
   border: 1px solid color-mix(in srgb, var(--nl-accent) 42%, var(--dsw-alias-border-l2));
   box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--nl-accent) 26%, transparent);
