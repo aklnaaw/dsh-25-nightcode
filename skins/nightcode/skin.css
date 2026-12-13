@@ -310,7 +310,7 @@ body[data-ds-dark-theme][data-nl-character="mizuki"] {
   --dsw-alias-state-warn-primary: var(--nl-warning);
   --dsw-alias-state-warn-secondary: color-mix(in srgb, var(--nl-warning) 82%, var(--nl-canvas));
   --dsw-alias-state-warn-tertiary: color-mix(in srgb, var(--nl-warning) 10%, transparent);
-  --dsw-alias-state-warn-label: #282b3d;
+  --dsw-alias-state-warn-label: var(--nl-warning);
   --dsw-alias-state-business-primary: var(--nl-accent);
   --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--nl-accent) 10%, transparent);
   --dsw-alias-code-diff-added: color-mix(in srgb, var(--nl-success) 10%, transparent);
@@ -381,6 +381,9 @@ body[data-ds-dark-theme][data-nl-character="mizuki"] {
   --dsw-specific-file-upload-track: color-mix(in srgb, var(--nl-accent) 16%, transparent);
   --dsw-specific-guide-hero: #ced3e6;
   --dsw-specific-sidebar-right-flash: var(--nl-accent);
+  --dsw-alias-appearance-selected-border: color-mix(in srgb, var(--nl-accent) 76%, transparent);
+  --dsw-alias-appearance-selected-fill: color-mix(in srgb, var(--nl-accent) 14%, transparent);
+  --dsw-alias-bg-presentation-stage: #120f16;
   --dsw-linear-gradient-think: linear-gradient(90deg,transparent, color-mix(in srgb, var(--nl-accent) 48%, transparent), transparent);
   --dsw-linear-think-select: linear-gradient(90deg,color-mix(in srgb, var(--nl-accent) 14%, transparent), color-mix(in srgb, var(--nl-accent) 28%, transparent));
   --dsw-mask-blur: blur(10px);
@@ -393,6 +396,23 @@ body[data-ds-dark-theme][data-nl-character="mizuki"] {
   --dan-canvas: #f7f8fc;
   --dan-ink: #181a26;
   --dan-hairline: #cfd4e6;
+  --nl-fill: var(--nl-accent-text);
+  --nl-on-accent: #ffffff;
+  --nl-elevated: #ffffff;
+  --nl-rim: color-mix(in srgb, var(--nl-accent) 14%, transparent);
+  --nl-hi: color-mix(in srgb, #ffffff 72%, transparent);
+  --nl-shadow-1: 0 1px 2px color-mix(in srgb, var(--nl-ink) 6%, transparent);
+  --nl-shadow-2: 0 8px 22px -12px color-mix(in srgb, var(--nl-ink) 12%, transparent), 0 0 0 1px var(--nl-rim);
+  --nl-shadow-3: 0 22px 52px -20px color-mix(in srgb, var(--nl-ink) 18%, transparent), 0 2px 12px -4px color-mix(in srgb, var(--nl-accent) 14%, transparent), 0 0 0 1px var(--nl-rim);
+  --nl-motif: color-mix(in srgb, var(--nl-accent) 18%, transparent);
+  --nl-motif-strong: color-mix(in srgb, var(--nl-accent) 34%, transparent);
+  --nl-r-xs: 6px;
+  --nl-r-sm: 10px;
+  --nl-r-md: 14px;
+  --nl-r-lg: 18px;
+  --nl-r-xl: 24px;
+  --nl-r-composer: 26px;
+  --nl-r-pill: 9999px;
 }
 
 :root {
@@ -662,7 +682,7 @@ body[data-ds-dark-theme] {
   --dsw-alias-state-warn-primary: var(--nl-warning);
   --dsw-alias-state-warn-secondary: color-mix(in srgb, var(--nl-warning) 82%, var(--nl-canvas));
   --dsw-alias-state-warn-tertiary: color-mix(in srgb, var(--nl-warning) 14%, transparent);
-  --dsw-alias-state-warn-label: #f4eff7;
+  --dsw-alias-state-warn-label: var(--nl-warning);
   --dsw-alias-state-business-primary: var(--nl-accent);
   --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--nl-accent) 12%, transparent);
   --dsw-alias-code-diff-added: color-mix(in srgb, var(--nl-success) 14%, transparent);
@@ -733,6 +753,9 @@ body[data-ds-dark-theme] {
   --dsw-specific-file-upload-track: color-mix(in srgb, var(--nl-accent) 20%, transparent);
   --dsw-specific-guide-hero: #2b2333;
   --dsw-specific-sidebar-right-flash: var(--nl-accent);
+  --dsw-alias-appearance-selected-border: color-mix(in srgb, var(--nl-accent) 76%, transparent);
+  --dsw-alias-appearance-selected-fill: color-mix(in srgb, var(--nl-accent) 20%, transparent);
+  --dsw-alias-bg-presentation-stage: #0f0c14;
   --dsw-linear-gradient-think: linear-gradient(90deg,transparent, color-mix(in srgb, var(--nl-accent) 48%, transparent), transparent);
   --dsw-linear-think-select: linear-gradient(90deg,color-mix(in srgb, var(--nl-accent) 14%, transparent), color-mix(in srgb, var(--nl-accent) 28%, transparent));
   --dsw-mask-blur: blur(10px);
@@ -745,4 +768,21 @@ body[data-ds-dark-theme] {
   --dan-canvas: #120f15;
   --dan-ink: #f4eff7;
   --dan-hairline: #352c40;
+  --nl-fill: var(--nl-accent);
+  --nl-on-accent: #131114;
+  --nl-elevated: color-mix(in srgb, var(--nl-accent) 6%, var(--nl-cream));
+  --nl-rim: color-mix(in srgb, var(--nl-accent) 20%, transparent);
+  --nl-hi: color-mix(in srgb, #ffffff 8%, transparent);
+  --nl-shadow-1: 0 1px 3px rgba(0,0,0,.45), 0 0 0 1px var(--nl-rim);
+  --nl-shadow-2: 0 12px 30px -12px rgba(0,0,0,.62), 0 0 0 1px var(--nl-rim);
+  --nl-shadow-3: 0 26px 60px -18px rgba(0,0,0,.74), 0 0 34px -12px color-mix(in srgb, var(--nl-accent) 24%, transparent), 0 0 0 1px var(--nl-rim);
+  --nl-motif: color-mix(in srgb, var(--nl-accent) 22%, transparent);
+  --nl-motif-strong: color-mix(in srgb, var(--nl-accent) 38%, transparent);
+  --nl-r-xs: 6px;
+  --nl-r-sm: 10px;
+  --nl-r-md: 14px;
+  --nl-r-lg: 18px;
+  --nl-r-xl: 24px;
+  --nl-r-composer: 26px;
+  --nl-r-pill: 9999px;
 }

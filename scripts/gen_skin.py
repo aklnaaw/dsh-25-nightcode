@@ -192,7 +192,7 @@ def token_table(p, dark):
     t["--dsw-alias-state-warn-primary"] = "var(--nl-warning)"
     t["--dsw-alias-state-warn-secondary"] = "color-mix(in srgb, var(--nl-warning) 82%, var(--nl-canvas))"
     t["--dsw-alias-state-warn-tertiary"] = f"color-mix(in srgb, var(--nl-warning) {10 if not dark else 14}%, transparent)"
-    t["--dsw-alias-state-warn-label"] = body_strong if not dark else ink
+    t["--dsw-alias-state-warn-label"] = "var(--nl-warning)"
     t["--dsw-alias-state-business-primary"] = accent
     t["--dsw-alias-state-business-tertiary"] = cm(A, .10 if not dark else .12)
 
@@ -306,6 +306,11 @@ def token_table(p, dark):
     t["--dsw-specific-guide-hero"] = cream
     t["--dsw-specific-sidebar-right-flash"] = A
 
+    # -- DSH 0.2.3-alpha.4 新增官方 token（外观选中态 / 演示舞台底）-----------
+    t["--dsw-alias-appearance-selected-border"] = cm(A, .76)
+    t["--dsw-alias-appearance-selected-fill"] = cm(A, .20 if dark else .14)
+    t["--dsw-alias-bg-presentation-stage"] = "#0f0c14" if dark else "#120f16"
+
     # -- 渐变 / 遮罩 --------------------------------------------------------
     t["--dsw-linear-gradient-think"] = (
         f"linear-gradient(90deg,{cm(A,0)}, {cm(A,.48)}, {cm(A,0)})"
@@ -341,6 +346,47 @@ def token_table(p, dark):
     t["--dan-canvas"] = canvas
     t["--dan-ink"] = ink
     t["--dan-hairline"] = hairline
+
+    # -- v3 纯派生光影 / 层级 / 母题 / 圆角变量（不新增色值，切角色自动级联）---
+    t["--nl-fill"] = "var(--nl-accent)" if dark else "var(--nl-accent-text)"
+    t["--nl-on-accent"] = "#131114" if dark else "#ffffff"
+    t["--nl-elevated"] = (
+        "color-mix(in srgb, var(--nl-accent) 6%, var(--nl-cream))" if dark else "#ffffff"
+    )
+    t["--nl-rim"] = cm(A, .20 if dark else .14)
+    t["--nl-hi"] = (
+        "color-mix(in srgb, #ffffff 8%, transparent)"
+        if dark else
+        "color-mix(in srgb, #ffffff 72%, transparent)"
+    )
+    if dark:
+        t["--nl-shadow-1"] = "0 1px 3px rgba(0,0,0,.45), 0 0 0 1px var(--nl-rim)"
+        t["--nl-shadow-2"] = "0 12px 30px -12px rgba(0,0,0,.62), 0 0 0 1px var(--nl-rim)"
+        t["--nl-shadow-3"] = (
+            "0 26px 60px -18px rgba(0,0,0,.74), "
+            "0 0 34px -12px color-mix(in srgb, var(--nl-accent) 24%, transparent), "
+            "0 0 0 1px var(--nl-rim)"
+        )
+    else:
+        t["--nl-shadow-1"] = "0 1px 2px color-mix(in srgb, var(--nl-ink) 6%, transparent)"
+        t["--nl-shadow-2"] = (
+            "0 8px 22px -12px color-mix(in srgb, var(--nl-ink) 12%, transparent), "
+            "0 0 0 1px var(--nl-rim)"
+        )
+        t["--nl-shadow-3"] = (
+            "0 22px 52px -20px color-mix(in srgb, var(--nl-ink) 18%, transparent), "
+            "0 2px 12px -4px color-mix(in srgb, var(--nl-accent) 14%, transparent), "
+            "0 0 0 1px var(--nl-rim)"
+        )
+    t["--nl-motif"] = cm(A, .22 if dark else .18)
+    t["--nl-motif-strong"] = cm(A, .38 if dark else .34)
+    t["--nl-r-xs"] = "6px"
+    t["--nl-r-sm"] = "10px"
+    t["--nl-r-md"] = "14px"
+    t["--nl-r-lg"] = "18px"
+    t["--nl-r-xl"] = "24px"
+    t["--nl-r-composer"] = "26px"
+    t["--nl-r-pill"] = "9999px"
 
     return t
 
@@ -668,7 +714,7 @@ def build_patches_css(p):
   --dan-radius-xl: {r['xl']};
   --dan-pill: {r['pill']};
   --nl-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --nl-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --nl-ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
   --nl-ease-out: cubic-bezier(0, 0, 0.2, 1);
 }}
 
@@ -687,64 +733,75 @@ h1 {{ letter-spacing: -0.02em; }}
 }}
 
 /* ---------------------------------------------------------------------------
- * 3. 全局画布与 5 阶色调层级（Elevation · Empty SEKAI × 25:00 Nightcord）
+ * 3. v3 全局画布与 5 阶空间层级（Empty SEKAI 天窗冷雾 × 25:00 Nightcord 屏幕微光）
  * ------------------------------------------------------------------------- */
-/* 左侧栏：角色冷雾/夜紫下沉面板 + 顶底弥散辉光 + 1px 高光分割线 */
+/* 左侧栏：角色冷雾/夜紫下沉面板 + 顶底弥散辉光 + 1px 内高光分割线 */
 [data-dsh-surface="sidebar"],
 [data-pane="sidebar"],
 div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) {{
   background-color: var(--dsw-specific-sidebar-fill);
   background-image:
-    radial-gradient(130% 55% at 0% 0%, color-mix(in srgb, var(--nl-accent) 18%, transparent) 0%, transparent 65%),
-    radial-gradient(120% 50% at 100% 100%, color-mix(in srgb, var(--nl-accent) 12%, transparent) 0%, transparent 70%);
-  border-right: 1px solid color-mix(in srgb, var(--nl-accent) 28%, var(--dsw-alias-border-l2));
-  box-shadow: inset -1px 0 0 color-mix(in srgb, #ffffff 22%, transparent);
+    radial-gradient(130% 52% at 0% 0%, color-mix(in srgb, var(--nl-accent) 16%, transparent) 0%, transparent 66%),
+    radial-gradient(120% 46% at 100% 100%, color-mix(in srgb, var(--nl-accent) 10%, transparent) 0%, transparent 70%);
+  border-right: 1px solid color-mix(in srgb, var(--nl-accent) 22%, var(--dsw-alias-border-l2));
+  box-shadow: inset -1px 0 0 var(--nl-hi);
 }}
 
-body[data-ds-dark-theme] [data-dsh-surface="sidebar"],
-body[data-ds-dark-theme] [data-pane="sidebar"],
-body[data-ds-dark-theme] div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) {{
-  border-right: 1px solid color-mix(in srgb, var(--nl-accent) 24%, var(--dsw-alias-border-l2));
-  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--nl-accent) 8%, transparent);
-}}
-
-/* 主画布背景：直接命中 DSH 真实对话根容器 div:has(> [data-conversation-content])，
- * 避免被内层 .wSkVaW_root 的实色 bg-base 盖住，让 Empty SEKAI 135° 斜线 + 顶底辉光在首屏与对话页全程透出 */
+/* 主画布背景：同时兼容 DSH 0.2.2 与 0.2.3-alpha.4（div[data-phase]:has([data-conversation-content])），
+ * 亮面 = Empty SEKAI 天窗光束 + 135°/45° 几何折射线；暗面 = 25:00 屏幕微光 + 1px/3px 微扫描线 */
 body:not([data-dsh-backdrop-active]):not([data-dsh-wallpaper-active]) [data-dsh-surface="conversation"],
-body:not([data-dsh-backdrop-active]):not([data-dsh-wallpaper-active]) div:has(> [data-conversation-content]) {{
+body:not([data-dsh-backdrop-active]):not([data-dsh-wallpaper-active]) div:has(> [data-conversation-content]),
+body:not([data-dsh-backdrop-active]):not([data-dsh-wallpaper-active]) div[data-phase]:has([data-conversation-content]) {{
   background-color: var(--dsw-alias-bg-base);
   background-image:
-    radial-gradient(680px 340px at 50% 4%, color-mix(in srgb, var(--nl-accent) 22%, transparent) 0%, transparent 72%),
-    radial-gradient(780px 280px at 50% 98%, color-mix(in srgb, var(--nl-accent) 16%, transparent) 0%, transparent 75%),
+    conic-gradient(from 180deg at 50% -14%, transparent 0deg, color-mix(in srgb, var(--nl-accent) 7%, transparent) 13deg, transparent 28deg),
+    radial-gradient(920px 420px at 50% -8%, color-mix(in srgb, var(--nl-accent) 14%, transparent) 0%, transparent 70%),
+    radial-gradient(760px 240px at 50% 104%, color-mix(in srgb, var(--nl-accent) 8%, transparent) 0%, transparent 72%),
     repeating-linear-gradient(
       135deg,
       transparent 0px,
       transparent 68px,
-      color-mix(in srgb, var(--nl-accent) 7%, transparent) 68px,
-      color-mix(in srgb, var(--nl-accent) 7%, transparent) 69px,
+      color-mix(in srgb, var(--nl-accent) 5%, transparent) 68px,
+      color-mix(in srgb, var(--nl-accent) 5%, transparent) 69px,
       transparent 69px,
       transparent 82px,
-      color-mix(in srgb, var(--nl-accent) 4%, transparent) 82px,
-      color-mix(in srgb, var(--nl-accent) 4%, transparent) 83px
+      color-mix(in srgb, var(--nl-accent) 2.5%, transparent) 82px,
+      color-mix(in srgb, var(--nl-accent) 2.5%, transparent) 83px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      transparent 0px,
+      transparent 136px,
+      color-mix(in srgb, var(--nl-accent) 2%, transparent) 136px,
+      color-mix(in srgb, var(--nl-accent) 2%, transparent) 137px
     );
 }}
 
 body[data-ds-dark-theme]:not([data-dsh-backdrop-active]):not([data-dsh-wallpaper-active]) [data-dsh-surface="conversation"],
-body[data-ds-dark-theme]:not([data-dsh-backdrop-active]):not([data-dsh-wallpaper-active]) div:has(> [data-conversation-content]) {{
+body[data-ds-dark-theme]:not([data-dsh-backdrop-active]):not([data-dsh-wallpaper-active]) div:has(> [data-conversation-content]),
+body[data-ds-dark-theme]:not([data-dsh-backdrop-active]):not([data-dsh-wallpaper-active]) div[data-phase]:has([data-conversation-content]) {{
   background-color: var(--dsw-alias-bg-base);
   background-image:
-    radial-gradient(700px 360px at 50% 4%, color-mix(in srgb, var(--nl-accent) 20%, transparent) 0%, transparent 72%),
-    radial-gradient(780px 260px at 50% 98%, color-mix(in srgb, var(--nl-accent) 15%, transparent) 0%, transparent 75%),
+    linear-gradient(180deg, color-mix(in srgb, var(--nl-accent) 9%, transparent) 0%, transparent 140px),
+    radial-gradient(940px 380px at 50% -6%, color-mix(in srgb, var(--nl-accent) 16%, transparent) 0%, transparent 72%),
+    radial-gradient(760px 240px at 50% 104%, color-mix(in srgb, var(--nl-accent) 10%, transparent) 0%, transparent 74%),
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, #ffffff 1.6%, transparent) 0px,
+      color-mix(in srgb, #ffffff 1.6%, transparent) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
     repeating-linear-gradient(
       135deg,
       transparent 0px,
       transparent 68px,
-      color-mix(in srgb, var(--nl-accent) 6%, transparent) 68px,
-      color-mix(in srgb, var(--nl-accent) 6%, transparent) 69px,
+      color-mix(in srgb, var(--nl-accent) 4.5%, transparent) 68px,
+      color-mix(in srgb, var(--nl-accent) 4.5%, transparent) 69px,
       transparent 69px,
       transparent 82px,
-      color-mix(in srgb, var(--nl-accent) 3%, transparent) 82px,
-      color-mix(in srgb, var(--nl-accent) 3%, transparent) 83px
+      color-mix(in srgb, var(--nl-accent) 2%, transparent) 82px,
+      color-mix(in srgb, var(--nl-accent) 2%, transparent) 83px
     );
 }}
 
@@ -757,16 +814,16 @@ body[data-ds-dark-theme]:not([data-dsh-backdrop-active]):not([data-dsh-wallpaper
   background: linear-gradient(
     180deg,
     transparent 0px,
-    color-mix(in srgb, var(--nl-canvas) 78%, transparent) 38px
+    color-mix(in srgb, var(--nl-canvas) 82%, transparent) 38px
   );
 }}
 
 /* 顶部对话导航栏 Top App Bar：毛玻璃底条 + Segmented Control 分段切换标签
- * 兼容 DSH 0.2.2-rc.5：清零 .tab 的负外边距 (-10px) 与 min-height: 35px，并配 corner-shape: round */
+ * 兼容 DSH 0.2.2+ / 0.2.3-alpha.4：清零 .tab 的负外边距 (-10px) 与 min-height: 35px，并配 corner-shape: round */
 header:has([data-conversation-header-leading]) {{
-  background: color-mix(in srgb, var(--nl-accent) 4%, color-mix(in srgb, var(--nl-canvas) 82%, transparent));
-  border-bottom: 1px solid color-mix(in srgb, var(--nl-accent) 20%, var(--dsw-alias-border-l1));
-  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--nl-canvas) 76%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--nl-accent) 14%, var(--dsw-alias-border-l1));
+  backdrop-filter: blur(14px) saturate(1.2);
 }}
 
 header:has([data-conversation-header-leading]) div:has(> [data-conversation-tabs]) {{
@@ -777,24 +834,24 @@ header:has([data-conversation-header-leading]) div:has(> [data-conversation-tabs
 header:has([data-conversation-header-leading]) [role="tablist"] {{
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   padding: 3px;
   min-height: 0;
-  border-radius: 9999px;
+  border-radius: var(--nl-r-pill);
   corner-shape: round;
-  background: color-mix(in srgb, var(--nl-accent) 9%, var(--dsw-alias-bg-layer-1));
-  border: 1px solid color-mix(in srgb, var(--nl-accent) 24%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--nl-accent) 7%, var(--dsw-alias-bg-layer-1));
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 18%, var(--dsw-alias-border-l1));
 }}
 
 header:has([data-conversation-header-leading]) [role="tab"] {{
   margin: 0 !important;
   min-height: 0 !important;
-  padding: 4px 12px !important;
-  border-radius: 9999px;
+  padding: 4px 13px !important;
+  border-radius: var(--nl-r-pill);
   corner-shape: round;
   font-size: 12px;
   line-height: 18px;
-  font-weight: 500;
+  font-weight: 600;
   border-bottom: none !important;
 }}
 
@@ -808,36 +865,37 @@ header:has([data-conversation-header-leading]) [role="tab"]::after {{
 }}
 
 header:has([data-conversation-header-leading]) [role="tab"][aria-selected="true"] {{
-  background: color-mix(in srgb, var(--nl-accent) 26%, transparent);
+  background: color-mix(in srgb, var(--nl-accent) 20%, transparent);
   color: var(--nl-accent-text);
   font-weight: 700;
-  box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--nl-accent) 34%, transparent);
+  box-shadow:
+    0 2px 8px -3px color-mix(in srgb, var(--nl-accent) 40%, transparent),
+    inset 0 1px 0 var(--nl-hi);
 }}
 
 /* ---------------------------------------------------------------------------
- * 3.1 侧栏重塑：M3 Expressive 胶囊「+ 新会话」主按钮 + 导航微移 + 选中态发光轨
+ * 3.1 侧栏重塑：M3 Expressive 胶囊「+ 新会话」（hover 一次扫光）+ 导航微移 + 选中态发光轨
  * ------------------------------------------------------------------------- */
-/* 「+ 新会话」胶囊化主行动按钮（兼容 DSH 0.2.1 与 0.2.2-rc.5 的 sidebar.session.action 槽位） */
 div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button,
 [data-dsh-surface="sidebar"] [data-window-drag] + button,
 [data-slot="sidebar.session.action"] > button:first-child {{
   position: relative;
   overflow: hidden;
-  border-radius: 9999px;
+  border-radius: var(--nl-r-pill);
   corner-shape: round;
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--nl-accent) 24%, var(--dsw-alias-bg-layer-1)) 0%,
-    color-mix(in srgb, var(--nl-accent) 10%, var(--dsw-alias-bg-layer-1)) 100%
+    color-mix(in srgb, var(--nl-accent) 22%, transparent) 0%,
+    color-mix(in srgb, var(--nl-accent) 9%, transparent) 100%
   );
-  border: 1.5px solid color-mix(in srgb, var(--nl-accent) 52%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 44%, transparent);
   color: var(--nl-accent-text);
-  font-weight: 600;
+  font-weight: 700;
   box-shadow:
-    0 6px 16px -6px color-mix(in srgb, var(--nl-accent) 36%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--nl-accent) 24%, transparent);
+    inset 0 1px 0 var(--nl-hi),
+    0 8px 18px -10px color-mix(in srgb, var(--nl-accent) 34%, transparent);
   transition: transform 220ms var(--nl-ease-spring), box-shadow 220ms var(--nl-ease-emphasized),
-              border-color 200ms ease, background 200ms ease;
+              border-color 180ms ease, background 180ms ease;
 }}
 
 div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button::after,
@@ -846,34 +904,32 @@ div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-dr
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 36%, color-mix(in srgb, var(--nl-accent) 22%, transparent) 50%, transparent 64%);
-  background-size: 220% 100%;
-  opacity: 0;
-  transition: opacity 200ms ease;
+  transform: translateX(-120%);
+  background: linear-gradient(110deg, transparent 36%, color-mix(in srgb, #ffffff 36%, transparent) 50%, transparent 64%);
+  transition: transform 640ms var(--nl-ease-emphasized);
   pointer-events: none;
 }}
 
 div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button:hover::after,
 [data-dsh-surface="sidebar"] [data-window-drag] + button:hover::after,
 [data-slot="sidebar.session.action"] > button:first-child:hover::after {{
-  opacity: 1;
-  animation: nl-shimmer-sweep 1.8s ease-in-out infinite;
+  transform: translateX(120%);
 }}
 
 div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button:hover,
 [data-dsh-surface="sidebar"] [data-window-drag] + button:hover,
 [data-slot="sidebar.session.action"] > button:first-child:hover {{
-  transform: translateY(-1.5px);
-  border-color: color-mix(in srgb, var(--nl-accent) 78%, transparent);
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--nl-accent) 66%, transparent);
   box-shadow:
-    0 10px 22px -6px color-mix(in srgb, var(--nl-accent) 52%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--nl-accent) 36%, transparent);
+    inset 0 1px 0 var(--nl-hi),
+    0 10px 22px -8px color-mix(in srgb, var(--nl-accent) 44%, transparent);
 }}
 
 div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button:active,
 [data-dsh-surface="sidebar"] [data-window-drag] + button:active,
 [data-slot="sidebar.session.action"] > button:first-child:active {{
-  transform: scale(0.96);
+  transform: scale(0.97);
 }}
 
 /* 侧栏收起窄轨态下还原 36px 图标按钮轻盈感，不画重胶囊外框 */
@@ -883,19 +939,19 @@ div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-dr
   box-shadow: none;
 }}
 
-/* 侧栏导航与工作区 Tree View 条目：悬停顺滑右移 4px，选中态胶囊渐变 + 左侧发光竖轨 */
+/* 侧栏导航与工作区 Tree View 条目：悬停顺滑右移 3px，选中态胶囊渐变 + 左侧发光竖轨 */
 div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) nav button,
 [data-dsh-part="sidebar-entry"],
 [role="treeitem"] {{
-  border-radius: 11px;
-  transition: transform 200ms var(--nl-ease-emphasized), background-color 180ms ease,
-              color 180ms ease, box-shadow 200ms ease;
+  border-radius: var(--nl-r-sm);
+  transition: transform 200ms var(--nl-ease-emphasized), background-color 160ms ease,
+              color 160ms ease, box-shadow 180ms ease;
 }}
 
 div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) nav button:hover,
 [data-dsh-part="sidebar-entry"]:hover,
 [role="treeitem"]:hover {{
-  transform: translateX(4px);
+  transform: translateX(3px);
 }}
 
 [data-dsh-part="sidebar-entry"][aria-selected="true"],
@@ -903,117 +959,92 @@ div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) nav button:hover,
 div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) [aria-current="page"] {{
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--nl-accent) 24%, transparent) 0%,
-    color-mix(in srgb, var(--nl-accent) 8%, transparent) 100%
+    color-mix(in srgb, var(--nl-accent) 18%, transparent) 0%,
+    color-mix(in srgb, var(--nl-accent) 5%, transparent) 100%
   );
-  border: 1px solid color-mix(in srgb, var(--nl-accent) 34%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 26%, transparent);
   box-shadow:
-    inset 3.5px 0 0 var(--nl-accent-text),
-    0 4px 12px -4px color-mix(in srgb, var(--nl-accent) 26%, transparent);
-  font-weight: 600;
+    inset 3px 0 0 var(--nl-accent-text),
+    0 4px 12px -6px color-mix(in srgb, var(--nl-accent) 26%, transparent);
+  font-weight: 700;
 }}
 
 /* ---------------------------------------------------------------------------
- * 3.2 悬浮输入舱 Floating Composer（26px 圆角 + 双层呼吸 Focus Ring + 胶囊 Chip）
+ * 3.2 悬浮输入舱 Floating Composer（L3 浮层：26px 圆角 + 内高光 + 一次性点亮焦点环）
  * ------------------------------------------------------------------------- */
 [data-composer-card] {{
-  border-radius: var(--dan-pill);
-  border: 1.5px solid color-mix(in srgb, var(--nl-accent) 30%, var(--dsw-alias-border-l2));
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--nl-accent) 5%, transparent) 0%, transparent 48%),
-    color-mix(in srgb, var(--dsw-specific-input-major) 94%, transparent);
-  backdrop-filter: blur(18px);
-  box-shadow:
-    0 14px 36px -12px color-mix(in srgb, var(--nl-accent) 26%, transparent),
-    0 2px 8px color-mix(in srgb, #000000 5%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #ffffff 48%, transparent);
+  border-radius: var(--nl-r-composer);
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 20%, var(--dsw-alias-border-l2));
+  background: color-mix(in srgb, var(--nl-elevated) 92%, transparent);
+  backdrop-filter: blur(18px) saturate(1.15);
+  box-shadow: var(--nl-shadow-3), inset 0 1px 0 var(--nl-hi);
   transition: transform 240ms var(--nl-ease-emphasized), border-color 220ms ease, box-shadow 240ms ease;
 }}
 
-body[data-ds-dark-theme] [data-composer-card] {{
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--nl-accent) 7%, transparent) 0%, transparent 50%),
-    color-mix(in srgb, var(--dsw-specific-input-major) 90%, transparent);
-  box-shadow:
-    0 18px 42px -12px rgba(0, 0, 0, .62),
-    0 0 28px -8px color-mix(in srgb, var(--nl-accent) 28%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--nl-accent) 14%, transparent);
-}}
-
 [data-composer-card]:focus-within {{
-  transform: translateY(-1.5px);
-  border-color: color-mix(in srgb, var(--nl-accent) 78%, var(--dsw-alias-border-l2));
-  animation: nl-focus-pulse 3.2s ease-in-out infinite;
-}}
-
-@keyframes nl-focus-pulse {{
-  0%, 100% {{
-    box-shadow:
-      0 14px 38px -10px color-mix(in srgb, var(--nl-accent) 26%, transparent),
-      0 0 0 2px color-mix(in srgb, var(--nl-accent) 44%, transparent),
-      0 0 0 6px color-mix(in srgb, var(--nl-accent) 14%, transparent);
-  }}
-  50% {{
-    box-shadow:
-      0 18px 44px -8px color-mix(in srgb, var(--nl-accent) 36%, transparent),
-      0 0 0 2.5px color-mix(in srgb, var(--nl-accent) 70%, transparent),
-      0 0 0 10px color-mix(in srgb, var(--nl-accent) 5%, transparent);
-  }}
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--nl-accent) 60%, transparent);
+  box-shadow:
+    var(--nl-shadow-3),
+    0 0 0 2px color-mix(in srgb, var(--nl-accent) 32%, transparent),
+    0 0 0 8px color-mix(in srgb, var(--nl-accent) 9%, transparent),
+    inset 0 1px 0 var(--nl-hi);
 }}
 
 /* 输入舱顶部与内部的胶囊 Chip */
 [data-dsh-part="composer-chip"],
 [data-composer-chip],
 [data-composer-dock] button[aria-haspopup] {{
-  border-radius: 9999px;
+  border-radius: var(--nl-r-pill);
   corner-shape: round;
-  border: 1px solid color-mix(in srgb, var(--nl-accent) 24%, var(--dsw-alias-border-l1));
-  background: color-mix(in srgb, var(--dsw-specific-input-major) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 22%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--nl-elevated) 76%, transparent);
+  box-shadow: inset 0 1px 0 var(--nl-hi);
   backdrop-filter: blur(10px);
-  transition: transform 180ms var(--nl-ease-spring), border-color 180ms ease, background-color 180ms ease;
+  transition: transform 180ms var(--nl-ease-spring), border-color 160ms ease, background-color 160ms ease;
 }}
 
 [data-dsh-part="composer-chip"]:hover,
 [data-composer-chip]:hover,
 [data-composer-dock] button[aria-haspopup]:hover {{
   transform: translateY(-1px);
-  border-color: color-mix(in srgb, var(--nl-accent) 58%, transparent);
+  border-color: color-mix(in srgb, var(--nl-accent) 48%, transparent);
 }}
 
 /* ---------------------------------------------------------------------------
- * 3.3 弹窗 / 浮层（Modal Scale In + Popover；绝不给全屏容器 [data-shell-overlay] 加 blur）
+ * 3.3 弹窗 / 浮层（L3/L4 层级；绝不给全屏容器 [data-shell-overlay] 加 blur）
  * ------------------------------------------------------------------------- */
 [role="dialog"],
 [data-dsh-surface="overlay"] {{
-  border: 1.5px solid color-mix(in srgb, var(--nl-accent) 30%, var(--dsw-alias-border-l2));
-  border-radius: var(--dan-radius-xl);
-  box-shadow: var(--dsw-shadow-lv3);
-  backdrop-filter: blur(14px);
-  animation: nl-modal-scale-in 240ms var(--nl-ease-emphasized) 1;
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 24%, var(--dsw-alias-border-l2));
+  border-radius: var(--nl-r-xl);
+  box-shadow: var(--nl-shadow-3), inset 0 1px 0 var(--nl-hi);
+  backdrop-filter: blur(16px) saturate(1.15);
+  animation: nl-modal-scale-in 240ms var(--nl-ease-spring) 1;
 }}
 
 [role="menu"],
 [role="listbox"] {{
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--nl-accent) 26%, var(--dsw-alias-border-l2));
-  box-shadow: var(--dsw-shadow-lv2);
-  backdrop-filter: blur(14px);
+  border-radius: var(--nl-r-md);
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 22%, var(--dsw-alias-border-l2));
+  box-shadow: var(--nl-shadow-2), inset 0 1px 0 var(--nl-hi);
+  backdrop-filter: blur(16px) saturate(1.15);
   transform-origin: top center;
   animation: nl-popover-in 180ms var(--nl-ease-out) 1;
 }}
 
 @keyframes nl-modal-scale-in {{
-  0%   {{ opacity: 0; transform: scale(0.95) translateY(6px); }}
+  0%   {{ opacity: 0; transform: scale(0.96) translateY(8px); }}
   100% {{ opacity: 1; transform: scale(1) translateY(0); }}
 }}
 
 @keyframes nl-popover-in {{
-  0%   {{ opacity: 0; transform: scale(0.95) translateY(-4px); }}
+  0%   {{ opacity: 0; transform: scale(0.96) translateY(-4px); }}
   100% {{ opacity: 1; transform: scale(1) translateY(0); }}
 }}
 
 /* ---------------------------------------------------------------------------
- * 3.4 对话流卡片（Slide In + Nightcord 不对称气泡 + 终端发光轨 Accordion）
+ * 3.4 对话流卡片（v3 分层：L1 思考纸面 / L2 终端浮层 / 不对称气泡）
  * ------------------------------------------------------------------------- */
 [data-chat-turn] {{
   animation: nl-slide-in-up 260ms var(--nl-ease-emphasized) 1;
@@ -1035,50 +1066,50 @@ body[data-ds-dark-theme] [data-composer-card] {{
 [data-chat-flow-kind="user"] > div > div:first-child > div:first-child:not([data-message-attachments]),
 [data-chat-flow-kind="user"] > div > div:first-child > [data-message-attachments] + div {{
   border-radius: 20px 20px 6px 20px !important;
-  border: 1px solid color-mix(in srgb, var(--nl-accent) 42%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 26%, transparent);
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--nl-accent) 22%, var(--dsw-alias-bg-layer-1)) 0%,
-    color-mix(in srgb, var(--nl-accent) 10%, var(--dsw-alias-bg-layer-1)) 100%
+    color-mix(in srgb, var(--nl-accent) 16%, var(--nl-elevated)) 0%,
+    color-mix(in srgb, var(--nl-accent) 6%, var(--nl-elevated)) 100%
   ) !important;
-  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--nl-accent) 26%, transparent);
+  box-shadow: var(--nl-shadow-1), inset 0 1px 0 var(--nl-hi);
 }}
 
-/* 工具调用 / 工作流 / Markdown 代码块：Nightcord 终端左侧 3.5px 发光轨卡片
- * （注意：绝不给 [data-chat-flow-kind="turn-process"] 加框，运行中它是 0px 空节点，加框会变成一条横线） */
+/* 工具调用 / 工作流 / Markdown 代码块：L2 终端浮层 + 3px 左侧发光轨
+ * （绝不给 [data-chat-flow-kind="turn-process"] 加框，运行中它是 0px 空节点） */
 [data-chat-flow-kind="tool-call"],
 [data-chat-flow-kind="workflow-run"],
 .md-code-block,
 div:has(> div > [data-code-block-banner]) {{
-  border-radius: 14px !important;
-  border: 1px solid color-mix(in srgb, var(--nl-accent) 30%, var(--dsw-alias-border-l2)) !important;
-  border-left: 3.5px solid var(--nl-accent-text) !important;
-  background: color-mix(in srgb, var(--dsw-specific-input-major) 88%, transparent) !important;
-  box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--nl-accent) 26%, transparent);
-  transition: border-color 200ms ease, box-shadow 200ms ease;
+  border-radius: var(--nl-r-md) !important;
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 20%, var(--dsw-alias-border-l2)) !important;
+  border-left: 3px solid var(--nl-accent-text) !important;
+  background: color-mix(in srgb, var(--nl-elevated) 92%, transparent) !important;
+  box-shadow: var(--nl-shadow-2), inset 0 1px 0 var(--nl-hi);
+  transition: border-color 180ms ease, box-shadow 200ms ease;
 }}
 
 [data-chat-flow-kind="tool-call"]:hover,
 [data-chat-flow-kind="workflow-run"]:hover,
 .md-code-block:hover,
 div:has(> div > [data-code-block-banner]):hover {{
-  border-color: color-mix(in srgb, var(--nl-accent) 52%, var(--dsw-alias-border-l2)) !important;
+  border-color: color-mix(in srgb, var(--nl-accent) 44%, var(--dsw-alias-border-l2)) !important;
   border-left-color: var(--nl-accent) !important;
 }}
 
-/* 思考过程 ReasoningRow ([data-variant="think"])：清晰呈现思考标题、摘要和展开正文 */
+/* 思考过程 ReasoningRow ([data-variant="think"])：L1 轻纸面 + 虚线左轨，收敛不过度抢戏 */
 [data-variant="think"] {{
-  border-radius: 12px;
-  border-left: 2.5px solid color-mix(in srgb, var(--nl-accent) 62%, transparent);
-  background: color-mix(in srgb, var(--nl-accent) 7%, transparent);
+  border-radius: var(--nl-r-md);
+  border-left: 2px dotted color-mix(in srgb, var(--nl-accent) 42%, transparent);
+  background: color-mix(in srgb, var(--nl-soft) 62%, transparent);
   padding: 2px 10px;
 }}
 
 [data-variant="think"][data-expanded] {{
   padding: 6px 12px 10px;
-  border: 1px solid color-mix(in srgb, var(--nl-accent) 24%, var(--dsw-alias-border-l1));
-  border-left: 3px solid var(--nl-accent-text);
-  background: color-mix(in srgb, var(--dsw-specific-input-major) 78%, transparent);
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-left: 2.5px dotted color-mix(in srgb, var(--nl-accent) 56%, transparent);
+  background: color-mix(in srgb, var(--nl-soft) 72%, transparent);
 }}
 
 [data-variant="think"] [data-disclosure-row] {{
@@ -1086,21 +1117,23 @@ div:has(> div > [data-code-block-banner]):hover {{
 }}
 
 [data-code-block-banner] {{
-  background: color-mix(in srgb, var(--nl-accent) 11%, transparent) !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--nl-accent) 18%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--nl-accent) 8%, var(--dsw-alias-bg-layer-2)) !important;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
   border-top-right-radius: 13px;
   border-top-left-radius: 10px;
 }}
 
-/* 输入舱内发送按钮圆形胶囊化 + 微光 */
+/* 输入舱内发送按钮圆形胶囊化 + 内高光微光 */
 [data-composer-card] button[type="submit"],
 [data-composer-card] button[aria-label*="发送"],
 [data-composer-card] button[aria-label*="Send"],
 [data-composer-card] button[aria-label*="停止"],
 [data-composer-card] button[aria-label*="Stop"] {{
-  border-radius: 9999px !important;
+  border-radius: var(--nl-r-pill) !important;
   corner-shape: round;
-  box-shadow: 0 4px 14px -2px color-mix(in srgb, var(--nl-accent) 48%, transparent);
+  box-shadow:
+    0 6px 16px -6px color-mix(in srgb, var(--nl-accent) 56%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 28%, transparent);
 }}
 
 [data-composer-card] button[type="submit"]:hover,
@@ -1113,6 +1146,350 @@ div:has(> div > [data-code-block-banner]):hover {{
 [data-composer-card] button[aria-label*="发送"]:active,
 [data-composer-card] button[aria-label*="Send"]:active {{
   transform: scale(0.92);
+}}
+
+/* ---------------------------------------------------------------------------
+ * 3.8 统计视图（v3 实机 KPI 摘要卡片 + 用时占比条 + 玻璃态 11 列表格）
+ * ------------------------------------------------------------------------- */
+.nl-stats-summary {{
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 20px 10px;
+}}
+
+.nl-kpi-row {{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}}
+
+.nl-kpi {{
+  padding: 11px 14px;
+  border-radius: var(--nl-r-lg);
+  background: color-mix(in srgb, var(--nl-elevated) 82%, transparent);
+  border: 1px solid var(--nl-hairline);
+  box-shadow: var(--nl-shadow-1), inset 0 1px 0 var(--nl-hi);
+  backdrop-filter: blur(10px);
+  min-width: 0;
+}}
+
+.nl-kpi-k {{
+  font-family: var(--dsw-font-family-code, ui-monospace, monospace);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  color: var(--nl-muted-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}}
+
+.nl-kpi-v {{
+  margin-top: 5px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--nl-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}}
+
+.nl-kpi-unit {{
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--nl-muted);
+  margin-left: 3px;
+}}
+
+.nl-kpi-d {{
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--nl-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}}
+
+.nl-share {{
+  padding: 10px 14px;
+  border-radius: var(--nl-r-lg);
+  background: color-mix(in srgb, var(--nl-elevated) 82%, transparent);
+  border: 1px solid var(--nl-hairline);
+  box-shadow: var(--nl-shadow-1), inset 0 1px 0 var(--nl-hi);
+  backdrop-filter: blur(10px);
+}}
+
+.nl-share-head {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}}
+
+.nl-share-title {{
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--nl-ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}}
+
+.nl-share-right {{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}}
+
+.nl-share-meta {{
+  font-family: var(--dsw-font-family-code, ui-monospace, monospace);
+  font-size: 10.5px;
+  color: var(--nl-muted-soft);
+  font-variant-numeric: tabular-nums;
+}}
+
+.nl-share-toggle {{
+  padding: 2px 9px;
+  border-radius: var(--nl-r-pill);
+  corner-shape: round;
+  border: 1px solid var(--nl-hairline);
+  background: color-mix(in srgb, var(--nl-card) 82%, transparent);
+  color: var(--nl-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}}
+
+.nl-share-toggle:hover {{
+  color: var(--nl-ink);
+  border-color: color-mix(in srgb, var(--nl-accent) 44%, var(--nl-hairline));
+}}
+
+.nl-share-bar {{
+  display: flex;
+  height: 9px;
+  margin-top: 9px;
+  overflow: hidden;
+  border-radius: var(--nl-r-pill);
+  corner-shape: round;
+  background: var(--nl-card);
+}}
+
+.nl-stats-summary[data-collapsed="true"] .nl-share-bar {{
+  height: 6px;
+  margin-top: 7px;
+}}
+
+.nl-share-bar i {{
+  display: block;
+  height: 100%;
+  transition: width 360ms var(--nl-ease-emphasized);
+}}
+
+.nl-seg-model {{
+  background: var(--dsw-alias-chart-messages);
+}}
+
+.nl-seg-tool {{
+  background: var(--nl-warning);
+}}
+
+.nl-seg-rest {{
+  background: var(--dsw-alias-chart-system);
+}}
+
+.nl-share-legend {{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--nl-muted);
+}}
+
+.nl-share-legend > span {{
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}}
+
+.nl-share-legend i {{
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  corner-shape: round;
+}}
+
+.nl-share-legend b {{
+  color: var(--nl-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}}
+
+.nl-share-dur {{
+  color: var(--nl-muted-soft);
+  font-variant-numeric: tabular-nums;
+}}
+
+@media (max-width: 960px) {{
+  .nl-kpi-row {{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }}
+}}
+
+/* DSH 实机 11 列统计表：圆角毛玻璃卡片外框 + 角色微染色轮次行 */
+[data-conversation-composer-overlay]:has(#stats-display-options) [role="region"] > table {{
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--nl-r-lg);
+  border: 1px solid var(--nl-hairline);
+  background: color-mix(in srgb, var(--nl-elevated) 72%, transparent);
+  box-shadow: var(--nl-shadow-1), inset 0 1px 0 var(--nl-hi);
+  backdrop-filter: blur(8px);
+}}
+
+[data-conversation-composer-overlay]:has(#stats-display-options) [role="region"] > table thead th {{
+  background: color-mix(in srgb, var(--nl-soft) 92%, transparent);
+  border-bottom: 1px solid var(--nl-hairline);
+  padding-top: 7px;
+  padding-bottom: 7px;
+  color: var(--nl-muted-soft);
+}}
+
+[data-conversation-composer-overlay]:has(#stats-display-options) [role="region"] > table thead th:first-child {{
+  border-top-left-radius: calc(var(--nl-r-lg) - 1px);
+}}
+
+[data-conversation-composer-overlay]:has(#stats-display-options) [role="region"] > table thead th:last-child {{
+  border-top-right-radius: calc(var(--nl-r-lg) - 1px);
+}}
+
+[data-conversation-composer-overlay]:has(#stats-display-options) [role="region"] > table tbody tr[data-turn] {{
+  background: color-mix(in srgb, var(--nl-accent) 4.5%, transparent);
+  transition: background-color 140ms ease;
+}}
+
+[data-conversation-composer-overlay]:has(#stats-display-options) [role="region"] > table tbody tr[data-turn]:hover {{
+  background: color-mix(in srgb, var(--nl-accent) 9%, transparent);
+}}
+
+[data-conversation-composer-overlay]:has(#stats-display-options) [role="region"] > table tfoot tr td {{
+  background: color-mix(in srgb, var(--nl-soft) 92%, transparent);
+  border-top: 1px solid var(--nl-hairline);
+}}
+
+[data-conversation-composer-overlay]:has(#stats-display-options) [role="region"] > table tfoot tr td:first-child {{
+  border-bottom-left-radius: calc(var(--nl-r-lg) - 1px);
+}}
+
+[data-conversation-composer-overlay]:has(#stats-display-options) [role="region"] > table tfoot tr td:last-child {{
+  border-bottom-right-radius: calc(var(--nl-r-lg) - 1px);
+}}
+
+/* ---------------------------------------------------------------------------
+ * 3.9 轨迹视图（v3 透底氛围 + 3 轨时间轴条带和谐配色 + 角色标签与轮次分隔）
+ * ------------------------------------------------------------------------- */
+[data-conversation-composer-overlay]:has([data-timeline-span], tr[data-trajectory-row-key]) > div:first-child {{
+  background: color-mix(in srgb, var(--nl-elevated) 78%, transparent) !important;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--nl-hairline) !important;
+}}
+
+[data-conversation-composer-overlay]:has([data-timeline-span], tr[data-trajectory-row-key]) button[aria-pressed="true"] {{
+  color: var(--nl-accent-text) !important;
+  background: color-mix(in srgb, var(--nl-accent) 14%, transparent) !important;
+}}
+
+/* 3 轨甘特时间轴外容器：半透明 L2 卡片，避免黑漆漆死板色块 */
+div:has(> div > [data-timeline-span]),
+div:has(> div > div > [data-timeline-span]) {{
+  background: color-mix(in srgb, var(--nl-soft) 72%, transparent);
+}}
+
+/* 轨迹时间轴色条：圆角胶囊化 + 温润琥珀工具色（彻底消除暗色下刺眼纯白条） */
+[data-timeline-span] {{
+  border-radius: 3px !important;
+}}
+
+[data-timeline-span="user"] {{
+  background: var(--nl-accent) !important;
+}}
+
+[data-timeline-span="context"] {{
+  background: color-mix(in srgb, var(--nl-success) 72%, var(--nl-muted)) !important;
+}}
+
+[data-timeline-span="tool"],
+[data-timeline-span="subtool"] {{
+  background: var(--nl-warning) !important;
+}}
+
+[data-timeline-span][data-error="true"] {{
+  background: var(--nl-error) !important;
+}}
+
+[data-timeline-span][data-current="true"] {{
+  box-shadow:
+    0 0 0 1px var(--nl-elevated),
+    0 0 0 2.5px color-mix(in srgb, var(--nl-accent) 88%, transparent) !important;
+}}
+
+/* 轨迹步骤账本：半透明玻璃面透出 v3 氛围，轮次首行与选中态带角色微染色 */
+[data-conversation-composer-overlay]:has(tr[data-trajectory-row-key]) div:has(> table),
+[data-conversation-composer-overlay]:has(tr[data-trajectory-row-key]) div:has(> div > table) {{
+  background: transparent !important;
+}}
+
+table:has(tr[data-trajectory-row-key]) {{
+  background: color-mix(in srgb, var(--nl-elevated) 62%, transparent) !important;
+  backdrop-filter: blur(6px);
+}}
+
+table:has(tr[data-trajectory-row-key]) tbody tr[data-turn-start="true"] {{
+  background: color-mix(in srgb, var(--nl-accent) 4.5%, transparent);
+}}
+
+table:has(tr[data-trajectory-row-key]) tbody tr[data-selected="true"] {{
+  background: color-mix(in srgb, var(--nl-accent) 14%, transparent) !important;
+}}
+
+/* 轨迹左侧事件角色徽章（用户 / 上下文 / 助手 / 工具 / 子工具） */
+[data-role-kind] {{
+  border-radius: 5px;
+  font-weight: 600;
+}}
+
+[data-role-kind="user"] {{
+  background: color-mix(in srgb, var(--nl-accent) 16%, transparent);
+  color: var(--nl-accent-text);
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 28%, transparent);
+}}
+
+[data-role-kind="context"] {{
+  background: color-mix(in srgb, var(--nl-success) 14%, transparent);
+  color: var(--nl-success);
+  border: 1px solid color-mix(in srgb, var(--nl-success) 26%, transparent);
+}}
+
+[data-role-kind="message"],
+[data-role-kind="assistant"] {{
+  background: color-mix(in srgb, var(--dsw-alias-chart-tools) 14%, transparent);
+  color: var(--nl-accent-text);
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-chart-tools) 26%, transparent);
+}}
+
+[data-role-kind="tool"],
+[data-role-kind="subtool"] {{
+  background: color-mix(in srgb, var(--nl-warning) 15%, transparent);
+  color: var(--nl-warning);
+  border: 1px solid color-mix(in srgb, var(--nl-warning) 28%, transparent);
 }}
 
 /* 注意：这里**不设** overflow:hidden —— 这些节点装着工具输出与思考文本，
@@ -1210,6 +1587,11 @@ body[data-ds-dark-theme][data-nl-character="mizuki"] {{ --nl-hero-cutout: url(as
   transition: opacity 280ms var(--nl-ease-emphasized);
 }}
 
+/* 隐藏 DSH 0.2.3-alpha.4 官方首屏跳跃字符串虎鲸画布（兜底保障） */
+canvas[data-home-whale] {{
+  display: none !important;
+}}
+
 /* 表情彩蛋变量 */
 body[data-nl-character="kanade"] {{ --nl-stamp-greet: url(assets/stamps/kanade/stamp0190.png); }}
 body[data-nl-character="mafuyu"] {{ --nl-stamp-greet: url(assets/stamps/mafuyu/stamp0201.png); }}
@@ -1231,7 +1613,7 @@ body[data-nl-character="mizuki"] {{ --nl-stamp-work: url(assets/stamps/mizuki/st
 {stamp_vars}
 
 /* 思考指示胶囊容器：毛玻璃圆角胶囊包裹 40px 清晰表情包 + 思考文字，去掉多馀内嵌分割线
- * 兼容 DSH 0.2.2-rc.5：跳过 data-holding 空占位态，并配 corner-shape: round */
+ * 兼容 DSH 0.2.2+ / 0.2.3-alpha.4：跳过 data-holding 空占位态，并配 corner-shape: round + v3 内高光 */
 [data-chat-running]:not([data-holding]) {{
   display: inline-flex !important;
   flex-direction: row !important;
@@ -1240,12 +1622,12 @@ body[data-nl-character="mizuki"] {{ --nl-stamp-work: url(assets/stamps/mizuki/st
   max-width: 100%;
   min-height: 46px;
   padding: 4px 16px 4px 6px;
-  border-radius: 9999px;
+  border-radius: var(--nl-r-pill);
   corner-shape: round;
-  background: color-mix(in srgb, var(--dsw-specific-input-major) 86%, transparent);
-  border: 1px solid color-mix(in srgb, var(--nl-accent) 42%, var(--dsw-alias-border-l2));
-  box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--nl-accent) 26%, transparent);
-  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--nl-elevated) 84%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nl-accent) 26%, transparent);
+  box-shadow: var(--nl-shadow-1), inset 0 1px 0 var(--nl-hi);
+  backdrop-filter: blur(12px);
 }}
 
 [data-chat-running] > span[aria-hidden="true"]:not(:has(> svg)) {{
@@ -1362,13 +1744,14 @@ body:is([data-dsh-backdrop-active], [data-dsh-wallpaper-active]) div:has(> [data
 @media (prefers-reduced-motion: reduce) {{
   button, [role="button"], [role="tab"], a, ::-webkit-scrollbar-thumb,
   [data-composer-card], [data-dsh-part="composer-chip"], [data-composer-chip],
-  div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > nav button,
+  div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) nav button,
   [data-dsh-part="sidebar-entry"], [role="treeitem"] {{
     transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
     transform: none !important;
   }}
   [data-composer-card]:focus-within,
   div:has(> [data-window-drag] [data-slot="sidebar.brand.mark"]) > [data-window-drag] + button::after,
+  [data-slot="sidebar.session.action"] > button:first-child::after,
   [data-chat-running] span[aria-hidden="true"]:has(> svg)::before,
   [aria-invalid="true"], [data-dsh-state="error"],
   [role="dialog"], [data-dsh-surface="overlay"],
